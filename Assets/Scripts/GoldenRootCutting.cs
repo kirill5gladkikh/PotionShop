@@ -14,6 +14,15 @@ public class GoldenRootCutting : MonoBehaviour
     [SerializeField] private IngredientManager ingredientManager;
     [SerializeField] private Transform cuttingKnife;
     [SerializeField] private SpriteRenderer cutGuide;
+    [SerializeField] private AudioClip cuttingSound;
+    [Range(0f, 1f)] [SerializeField] private float cuttingVolume = 0.68f;
+    private AudioSource cuttingAudio;
+
+    [Header("Knife Swipe Trail")]
+    [SerializeField] private Color swipeColor = new Color(1f, .96f, .84f, .88f);
+    [Min(.01f)] [SerializeField] private float swipeWidth = .30f;
+    [Min(.02f)] [SerializeField] private float swipeFadeTime = .15f;
+    [Range(0, 8)] [SerializeField] private int swipeSmoothing = 5;
 
     [Header("Sprites")]
     [SerializeField] private Sprite wholeSprite;
@@ -119,7 +128,6 @@ public class GoldenRootCutting : MonoBehaviour
 
     private float knifeZ;
     private float rootWorldWidth;
-    private Color guideBaseColor;
 
     private readonly List<RootPiece> spawnedPieces =
         new List<RootPiece>();
@@ -142,9 +150,52 @@ public class GoldenRootCutting : MonoBehaviour
     // INITIALIZATION
     // =====================================
 
+    internal void Configure(IngredientData data)
+    {
+        if (cutGuide)
+        {
+            var personalGuide = new GameObject("Cut guide").AddComponent<SpriteRenderer>();
+            personalGuide.transform.SetParent(transform, false);
+            Vector3 scale = transform.lossyScale;
+            Vector3 guideScale = cutGuide.transform.lossyScale;
+            personalGuide.transform.localScale = new Vector3(guideScale.x / scale.x, guideScale.y / scale.y, 1);
+            personalGuide.sprite = cutGuide.sprite;
+            personalGuide.sharedMaterial = cutGuide.sharedMaterial;
+            personalGuide.sortingLayerID = cutGuide.sortingLayerID;
+            personalGuide.sortingOrder = cutGuide.sortingOrder;
+            personalGuide.color = cutGuide.color;
+            personalGuide.enabled = false;
+            cutGuide = personalGuide;
+        }
+        if (data.processed.Length < 13 || !data.whole) return;
+        wholeSprite = data.whole;
+        GetComponent<SpriteRenderer>().sprite = wholeSprite;
+        firstCutSprites = new[] { data.processed[0], data.processed[1] };
+        secondCutSprites = new[] { data.processed[2], data.processed[3], data.processed[4] };
+        thirdCutSprites = new[] { data.processed[5], data.processed[6], data.processed[7], data.processed[8] };
+        finalSliceSprites = new[] { data.processed[9], data.processed[10], data.processed[11], data.processed[12] };
+        if (data.controlPoints.Length >= 3)
+        {
+            firstCutX = data.controlPoints[0].x;
+            secondCutX = data.controlPoints[1].x;
+            thirdCutX = data.controlPoints[2].x;
+        }
+        if (data.processingSound) cuttingSound = data.processingSound;
+        cuttingVolume = data.soundVolume;
+        finalTransitionDuration = Mathf.Max(.3f, data.animationSeconds * 8);
+        cutPitch = data.soundPitch;
+    }
+
+    private float cutPitch = 1f;
+
     void Start()
     {
         mainCamera = Camera.main;
+        if (cuttingSound != null)
+        {
+            cuttingAudio = gameObject.AddComponent<AudioSource>();
+            cuttingAudio.playOnAwake = false;
+        }
 
         if (mainRenderer == null)
             mainRenderer = GetComponent<SpriteRenderer>();
@@ -164,12 +215,16 @@ public class GoldenRootCutting : MonoBehaviour
                 cuttingKnife.GetComponent<SpriteRenderer>();
 
             knifeZ = cuttingKnife.position.z;
+            if (knifeRenderer && knifeRenderer.sprite)
+            {
+                Bounds art = knifeRenderer.sprite.bounds;
+                knifePoint = new Vector3(art.max.x - .008f * art.size.x, art.min.y + .65f * art.size.y, 0);
+            }
             HideKnife();
         }
 
         if (cutGuide != null)
         {
-            guideBaseColor = cutGuide.color;
             cutGuide.enabled = false;
         }
 
@@ -178,10 +233,12 @@ public class GoldenRootCutting : MonoBehaviour
 
     void Update()
     {
-        if (Mouse.current == null ||
-            mainCamera == null ||
-            isAddedToCauldron)
+        if (RecipeJournal.BlocksBrewingInput || Mouse.current == null ||
+            mainCamera == null || isAddedToCauldron)
         {
+            if (isCutting) HideKnife();
+            isCutting = false;
+            if (trail) trail.gameObject.SetActive(false);
             return;
         }
 
@@ -207,9 +264,39 @@ public class GoldenRootCutting : MonoBehaviour
         HandleCutting();
     }
 
+    // InputSystem may process down, motion and up before a single Update.
+    // Preserve the press sample for drawing only. Hit testing still uses lastPoint.
+    private InputAction swipePress;
+    private Vector2? swipeStartScreen;
+
+    private void OnEnable()
+    {
+        swipePress = new InputAction("Knife trail start", InputActionType.Button, "<Mouse>/leftButton");
+        swipePress.performed += RememberSwipeStart;
+        swipePress.Enable();
+    }
+
+    private void RememberSwipeStart(InputAction.CallbackContext context)
+    {
+        if (isSelected && context.control.device is Mouse mouse)
+            swipeStartScreen = mouse.position.ReadValue();
+    }
+
     void OnDisable()
     {
+        swipePress?.Dispose();
+        swipePress = null;
+        swipeStartScreen = null;
+        if (trail) trail.gameObject.SetActive(false);
+        foreach (SwipeRibbon ribbon in swipeRibbons) ribbon.renderer.enabled = false;
         HideKnife();
+        isCutting = false;
+    }
+
+    void OnDestroy()
+    {
+        if (swipeMaterial) Destroy(swipeMaterial);
+        if (trail) Destroy(trail.gameObject);
     }
 
     // =====================================
@@ -223,7 +310,7 @@ public class GoldenRootCutting : MonoBehaviour
 
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             rootCollider.OverlapPoint(mouse))
         {
             isDraggingRoot = true;
@@ -236,6 +323,7 @@ public class GoldenRootCutting : MonoBehaviour
             target.z = transform.position.z;
 
             transform.position = target;
+            ingredientManager?.DiscardBin?.GuideDrop(cuttingBoard, transform.position);
         }
 
         if (isDraggingRoot &&
@@ -248,7 +336,7 @@ public class GoldenRootCutting : MonoBehaviour
 
             if (onBoard &&
                 ingredientManager != null &&
-                ingredientManager.TrySelectIngredient(gameObject.name))
+                ingredientManager.TrySelectIngredient(gameObject.name, mainRenderer))
             {
                 isSelected = true;
 
@@ -271,7 +359,7 @@ public class GoldenRootCutting : MonoBehaviour
             }
             else
             {
-                transform.position = startPosition;
+                ShopMotion.Settle(transform, startPosition);
             }
         }
     }
@@ -280,83 +368,261 @@ public class GoldenRootCutting : MonoBehaviour
     // CUTTING
     // =====================================
 
-    void HandleCutting()
+    private sealed class SwipeRibbon
     {
-        if (cuttingBoard == null)
-            return;
+        public LineRenderer renderer;
+        public readonly List<Vector3> points = new();
+        public float fadeStarted;
+        public readonly MaterialPropertyBlock tint = new();
+    }
 
-        Vector3 mouse = GetMouseWorldPosition();
+    private const float SwipeLength = 1.05f;
+    private const float SwipeSpacing = .025f;
+    private readonly List<SwipeRibbon> swipeRibbons = new();
+    private SwipeRibbon activeSwipe;
+    private Material swipeMaterial;
+    private float lastTipMovement;
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+    private void EndSwipe()
+    {
+        if (activeSwipe == null) return;
+        activeSwipe.fadeStarted = Mathf.Min(Time.unscaledTime, lastTipMovement + .025f);
+        activeSwipe = null;
+    }
+
+    // BrewingStation uses a convex BoxCollider2D for the board.
+    private Vector3 FindBoardEdge(Vector3 inside, Vector3 outside)
+    {
+        for (int step = 0; step < 12; step++)
         {
-            isCutting = cuttingBoard.OverlapPoint(mouse);
-            cutStartMouse = mouse;
+            Vector3 middle = (inside + outside) * .5f;
+            if (cuttingBoard.OverlapPoint(middle)) inside = middle;
+            else outside = middle;
         }
+        return inside;
+    }
 
-        if (isCutting && Mouse.current.leftButton.isPressed)
+    private void SampleSwipe(Vector3 from, Vector3 to)
+    {
+        bool startsOnBoard = cuttingBoard.OverlapPoint(from);
+        bool endsOnBoard = cuttingBoard.OverlapPoint(to);
+        if (!startsOnBoard) EndSwipe();
+        if (!startsOnBoard && !endsOnBoard) return;
+        if (!startsOnBoard) from = FindBoardEdge(to, from);
+        else if (!endsOnBoard) to = FindBoardEdge(from, to);
+
+        from.z = to.z = knifeZ;
+        if ((to - from).sqrMagnitude > .00000001f)
         {
-            if (knifeRenderer != null)
-                knifeRenderer.enabled = true;
-
-            if (cuttingKnife != null)
+            if (activeSwipe == null)
             {
-                cuttingKnife.position = new Vector3(
-                    mouse.x,
-                    mouse.y,
-                    knifeZ
-                );
+                activeSwipe = GetSwipeRibbon();
+                if (activeSwipe == null) return;
+                activeSwipe.points.Add(from);
             }
+            if (Time.unscaledTime - lastTipMovement > .025f)
+                activeSwipe.renderer.SetPropertyBlock(null);
+            lastTipMovement = Time.unscaledTime;
+            DrawSwipe(activeSwipe, to);
         }
 
-        if (isCutting &&
-            Mouse.current.leftButton.wasReleasedThisFrame)
-        {
-            TryPerformCut(cutStartMouse, mouse);
+        if (!endsOnBoard) EndSwipe();
+    }
 
-            isCutting = false;
-            HideKnife();
+    private void DrawSwipe(SwipeRibbon ribbon, Vector3 tip)
+    {
+        // Keep a short tail by distance while moving. A slow stroke can accumulate
+        // length even when its early samples are more than 0.15 seconds old.
+        List<Vector3> points = ribbon.points;
+        Vector3 last = points[points.Count - 1];
+        float distance = Vector3.Distance(last, tip);
+        if (distance > SwipeLength)
+        {
+            points.Clear();
+            last = Vector3.MoveTowards(tip, last, SwipeLength);
+            points.Add(last);
+            distance = SwipeLength;
+        }
+
+        int steps = Mathf.FloorToInt(distance / SwipeSpacing);
+        for (int i = 1; i <= steps; i++)
+            points.Add(Vector3.LerpUnclamped(last, tip, i * SwipeSpacing / distance));
+
+        float remaining = SwipeLength - Vector3.Distance(points[points.Count - 1], tip);
+        int first = points.Count - 1;
+        while (first > 0)
+        {
+            float segment = Vector3.Distance(points[first], points[first - 1]);
+            if (segment > remaining)
+            {
+                points[first - 1] = Vector3.MoveTowards(points[first], points[first - 1], remaining);
+                remaining = 0f;
+                first--;
+                break;
+            }
+            remaining -= segment;
+            first--;
+        }
+        if (first > 0) points.RemoveRange(0, first);
+
+        // The live tip is always represented. Intermediate vertices let the
+        // width curve show its belly even on the first very short movement.
+        LineRenderer line = ribbon.renderer;
+        int vertices = 1 + (points.Count - 1) * 4 + (points[points.Count - 1] == tip ? 0 : 4);
+        line.positionCount = vertices;
+        line.SetPosition(0, tip);
+        int index = 1;
+        Vector3 newer = tip;
+        for (int i = points.Count - 1; i >= 0; i--)
+        {
+            Vector3 older = points[i];
+            if (older == newer) continue;
+            for (int part = 1; part <= 4; part++)
+                line.SetPosition(index++, Vector3.Lerp(newer, older, part * .25f));
+            newer = older;
+        }
+        float length = SwipeLength - Mathf.Max(0f, remaining);
+        line.widthMultiplier = Mathf.Min(swipeWidth, Mathf.Max(.03f, length * .65f));
+        line.positionCount = index;
+        line.enabled = index > 1;
+    }
+
+    private SwipeRibbon GetSwipeRibbon()
+    {
+        if (!swipeMaterial)
+        {
+            Shader shader = Shader.Find("Sprites/Default");
+            if (!shader) return null;
+            swipeMaterial = new Material(shader) { mainTexture = Texture2D.whiteTexture };
+        }
+        SwipeRibbon ribbon = swipeRibbons.Find(item => !item.renderer.enabled && item != activeSwipe);
+        if (ribbon == null)
+        {
+            var owner = new GameObject("Knife Swipe");
+            owner.transform.SetParent(transform, false);
+            var line = owner.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.alignment = LineAlignment.View;
+            line.sharedMaterial = swipeMaterial;
+            line.sortingLayerID = knifeRenderer.sortingLayerID;
+            line.sortingOrder = knifeRenderer.sortingOrder - 1;
+            line.widthCurve = new AnimationCurve(
+                new Keyframe(0f, .12f), new Keyframe(.20f, 1f),
+                new Keyframe(.65f, .64f), new Keyframe(1f, 0f));
+            ribbon = new SwipeRibbon { renderer = line };
+            swipeRibbons.Add(ribbon);
+        }
+        ribbon.points.Clear();
+        ribbon.renderer.numCornerVertices = swipeSmoothing;
+        ribbon.renderer.SetPropertyBlock(null);
+        SetSwipeGradient(ribbon.renderer);
+        return ribbon;
+    }
+
+    private void SetSwipeGradient(LineRenderer line)
+    {
+        float alpha = swipeColor.a;
+        Gradient gradient = line.colorGradient;
+        gradient.SetKeys(
+            new[] { new GradientColorKey(swipeColor, 0f), new GradientColorKey(swipeColor, 1f) },
+            new[] { new GradientAlphaKey(alpha, 0f), new GradientAlphaKey(alpha, .4f),
+                new GradientAlphaKey(alpha * .55f, .77f), new GradientAlphaKey(0f, 1f) });
+        line.colorGradient = gradient;
+    }
+
+    private void LateUpdate()
+    {
+        swipeStartScreen = null;
+        float now = Time.unscaledTime;
+        // Slow, pixel-by-pixel motion can have gaps of several frames.
+        // Retain the same path until the stopped stroke has actually faded.
+        foreach (SwipeRibbon ribbon in swipeRibbons)
+        {
+            if (!ribbon.renderer.enabled) continue;
+            float start = ribbon == activeSwipe ? lastTipMovement + .025f : ribbon.fadeStarted;
+            if (now <= start) continue;
+            float elapsed = (now - start) / Mathf.Max(.02f, swipeFadeTime);
+            if (elapsed >= 1f)
+            {
+                ribbon.renderer.enabled = false;
+                if (ribbon == activeSwipe) activeSwipe = null;
+                continue;
+            }
+            ribbon.tint.SetColor("_Color", new Color(1, 1, 1, 1 - elapsed * elapsed));
+            ribbon.renderer.SetPropertyBlock(ribbon.tint);
         }
     }
 
-    void TryPerformCut(Vector3 start, Vector3 end)
+    private Vector3 knifePoint, lastPoint;
+    private bool crossedGuide;
+    private Transform trail;
+    private SpriteRenderer glow, glimmer, tracer;
+    private SpriteRenderer[] sparks = new SpriteRenderer[5];
+
+    void HandleCutting()
     {
-        Vector2 movement = end - start;
-
-        bool verticalSwipe =
-            Mathf.Abs(movement.y) >= minimumCutDistance &&
-            Mathf.Abs(movement.y) >=
-            Mathf.Abs(movement.x) * 0.7f;
-
-        if (!verticalSwipe)
-            return;
-
-        Vector3 guidePosition =
-            GetCurrentGuideWorldPosition();
-
-        float deltaY = end.y - start.y;
-
-        if (Mathf.Abs(deltaY) < 0.0001f)
-            return;
-
-        float t =
-            (guidePosition.y - start.y) / deltaY;
-
-        if (t < 0f || t > 1f)
-            return;
-
-        float crossingX =
-            Mathf.Lerp(start.x, end.x, t);
-
-        float tolerance =
-            rootWorldWidth * cutToleranceFraction;
-
-        if (Mathf.Abs(crossingX - guidePosition.x) >
-            tolerance)
+        if (!cuttingBoard) return;
+        Vector3 mouse = GetMouseWorldPosition();
+        var button = Mouse.current.leftButton;
+        if (ShopMotion.WorldPress)
         {
-            return;
+            isCutting = cuttingBoard.OverlapPoint(mouse);
+            EndSwipe();
+            crossedGuide = false;
+            cutStartMouse = lastPoint = mouse;
+            if (swipeStartScreen.HasValue && cuttingKnife && knifeRenderer)
+            {
+                Vector2 down = swipeStartScreen.Value;
+                Vector3 start = mainCamera.ScreenToWorldPoint(new Vector3(down.x, down.y, -mainCamera.transform.position.z));
+                if (cuttingBoard.OverlapPoint(start)) SampleSwipe(start, mouse);
+            }
+        }
+        if (!isCutting) return;
+
+        if (knifeRenderer && cuttingKnife)
+        {
+            knifeRenderer.enabled = true;
+            // The pointer is the cutting point on the painted blade, even while tilted.
+            cuttingKnife.position = new Vector3(mouse.x, mouse.y, knifeZ) -
+                cuttingKnife.TransformVector(knifePoint);
+
+            if (button.isPressed || button.wasReleasedThisFrame)
+                SampleSwipe(lastPoint, mouse);
+            else
+                EndSwipe();
         }
 
-        ApplyNextCut();
+        // Track actual segments, not a chord from press to release on a curved stroke.
+        var guide = GetCurrentGuideWorldPosition();
+        float rise = mouse.y - lastPoint.y;
+        if (Mathf.Abs(rise) > .0001f)
+        {
+            float t = (guide.y - lastPoint.y) / rise;
+            if (t >= 0 && t <= 1 && Mathf.Abs(Mathf.Lerp(lastPoint.x, mouse.x, t) - guide.x)
+                <= rootWorldWidth * cutToleranceFraction) crossedGuide = true;
+        }
+        lastPoint = mouse;
+        if (button.isPressed) return;
+
+        Vector2 movement = mouse - cutStartMouse;
+        if (button.wasReleasedThisFrame && crossedGuide && Mathf.Abs(movement.y) >= minimumCutDistance &&
+            Mathf.Abs(movement.y) >= Mathf.Abs(movement.x) * .7f)
+        {
+            var previous = stage;
+            ApplyNextCut();
+            if (stage != previous)
+            {
+                ShopJuice.Glints(mainRenderer, guide, new Vector2(.20f, .39f), 6, .19f);
+                ShopJuice.Material(mainRenderer, guide, new Color32(229, 179, 111, 255), .63f);
+                if (cuttingAudio)
+                {
+                    cuttingAudio.pitch = cutPitch * Random.Range(.94f, 1.06f);
+                    cuttingAudio.PlayOneShot(cuttingSound, cuttingVolume);
+                }
+            }
+        }
+        isCutting = false;
+        HideKnife();
     }
 
     void ApplyNextCut()
@@ -416,9 +682,11 @@ public class GoldenRootCutting : MonoBehaviour
             );
 
             stage = RootStage.AnimatingToFinal;
+            NarrativeManager.IngredientProcessed();
 
             if (cutGuide != null)
                 cutGuide.enabled = false;
+            if (trail) trail.gameObject.SetActive(false);
 
             StartCoroutine(AnimateIntoFinalState());
 
@@ -890,7 +1158,7 @@ public class GoldenRootCutting : MonoBehaviour
 
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             IsMouseOverFinalPiece(mouse))
         {
             isDraggingFinalGroup = true;
@@ -902,6 +1170,8 @@ public class GoldenRootCutting : MonoBehaviour
         if (isDraggingFinalGroup &&
             Mouse.current.leftButton.isPressed)
         {
+            if (cauldronCollider && cauldronCollider.OverlapPoint(mouse))
+                ingredientManager?.ShowCauldronDropTarget();
             Vector3 target =
                 mouse + transferDragOffset;
 
@@ -914,10 +1184,12 @@ public class GoldenRootCutting : MonoBehaviour
             Mouse.current.leftButton.wasReleasedThisFrame)
         {
             isDraggingFinalGroup = false;
+            if (ingredientManager != null && ingredientManager.TryDropInBin(gameObject, mouse))
+                return;
 
             if (cauldronCollider.OverlapPoint(mouse))
             {
-                AddToCauldron();
+                AddToCauldron(mouse);
             }
             else
             {
@@ -954,7 +1226,7 @@ public class GoldenRootCutting : MonoBehaviour
         return false;
     }
 
-    void AddToCauldron()
+    void AddToCauldron(Vector3 dropPoint)
     {
         if (isAddedToCauldron)
             return;
@@ -964,7 +1236,7 @@ public class GoldenRootCutting : MonoBehaviour
         if (ingredientManager != null)
         {
             ingredientManager.AddIngredientToCauldron(
-                gameObject.name
+                gameObject.name, dropPoint
             );
         }
 
@@ -983,74 +1255,104 @@ public class GoldenRootCutting : MonoBehaviour
     // PULSING CUT GUIDE
     // =====================================
 
-    void ShowGuideAtCurrentCut()
+    void ShowGuideAtCurrentCut() => UpdateGuidePulse();
+
+    private void MakeTrail()
     {
-        if (cutGuide == null || !isSelected)
-            return;
+        trail = new GameObject("Enchanted cutting path").transform;
+        glow = Light("Honey glow", MarketingCanvas.Glow);
+        glimmer = Light("Light on the blade", MarketingCanvas.Glow);
+        tracer = Light("Moving glint", ShopJuice.Glint);
+        for (int i = 0; i < sparks.Length; i++) sparks[i] = Light("Mote", ShopJuice.Glint);
 
-        cutGuide.transform.position =
-            GetCurrentGuideWorldPosition();
-
-        cutGuide.enabled = true;
+        SpriteRenderer Light(string label, Sprite shape)
+        {
+            var part = ShopJuice.LightSprite(trail, label, shape);
+            part.sortingLayerID = cutGuide.sortingLayerID;
+            part.sortingOrder = knifeRenderer ? knifeRenderer.sortingOrder - 1 : cutGuide.sortingOrder;
+            return part;
+        }
     }
 
     void UpdateGuidePulse()
     {
-        if (cutGuide == null)
-            return;
-
-        if (!isSelected ||
-            stage == RootStage.AnimatingToFinal ||
-            stage == RootStage.FinalReady)
+        if (!cutGuide) return;
+        cutGuide.enabled = false;
+        if (!isSelected || isAddedToCauldron ||
+            stage == RootStage.AnimatingToFinal || stage == RootStage.FinalReady)
         {
-            cutGuide.enabled = false;
+            if (trail) trail.gameObject.SetActive(false);
             return;
         }
+        // The transient guide can outlive its component references after a domain reload.
+        if (trail && (!glow || !glimmer || !tracer || !sparks[0]))
+        {
+            Destroy(trail.gameObject);
+            trail = null;
+        }
+        if (!trail) MakeTrail();
+        trail.gameObject.SetActive(true);
+        trail.position = GetCurrentGuideWorldPosition();
+        cutGuide.transform.position = trail.position;
 
-        cutGuide.transform.position =
-            GetCurrentGuideWorldPosition();
-
-        cutGuide.enabled = true;
-
-        float pulse =
-            (Mathf.Sin(
-                Time.time * guidePulseSpeed
-            ) + 1f) * 0.5f;
-
-        Color color = guideBaseColor;
-
-        color.a = Mathf.Lerp(
-            guideMinAlpha,
-            guideMaxAlpha,
-            pulse
-        );
-
-        cutGuide.color = color;
+        int section = stage == RootStage.FirstCut ? 1 : stage == RootStage.SecondCut ? 2 : 0;
+        var piece = section > 0 && section < spawnedPieces.Count ? spawnedPieces[section].beforeRenderer : mainRenderer;
+        float length = Mathf.Clamp(piece.bounds.size.y * .92f, .86f, 1.36f);
+        float time = Time.time * guidePulseSpeed;
+        float pulse = .5f + .5f * Mathf.Cos(time * 2);
+        float chase = Mathf.SmoothStep(.5f, -.5f, Mathf.Repeat(time * .41f, 1));
+        var gold = Color.Lerp(new Color(1,.66f,.08f), new Color(1,.93f,.5f), pulse);
+        glow.transform.localScale = new Vector3(.26f + pulse * .12f, length * 1.60f, 1);
+        glow.color = new Color(1f, .70f, .07f, .88f);
+        glimmer.transform.localScale = Vector3.one * .52f;
+        glimmer.transform.localPosition = Vector3.up * (length * chase);
+        glimmer.color = gold;
+        tracer.transform.localPosition = glimmer.transform.localPosition;
+        tracer.transform.localScale = new Vector3(.19f, .36f, 1);
+        tracer.color = new Color(1, 1, .88f, .98f);
+        for (int i = 0; i < sparks.Length; i++)
+        {
+            float y = (float)i / (sparks.Length - 1) - .5f;
+            float wave = Mathf.Sin(time * 2.3f + i);
+            float size = (i == 0 || i == sparks.Length - 1 ? .19f : .10f) + .035f * wave;
+            var spark = sparks[i];
+            spark.transform.localPosition = new Vector3(.014f * wave, length * y, 0);
+            spark.transform.localScale = new Vector3(size * .76f, size * 1.26f, 1);
+            spark.color = new Color(1, .99f, .80f, Mathf.Lerp(guideMinAlpha, guideMaxAlpha, .72f + wave * .27f));
+        }
     }
 
     Vector3 GetCurrentGuideWorldPosition()
     {
+        SpriteRenderer section = mainRenderer;
+        Sprite[] nextPieces = firstCutSprites;
+        int splitIndex = 0;
         float fraction = firstCutX;
-
-        if (stage == RootStage.FirstCut)
-            fraction = secondCutX;
-
-        if (stage == RootStage.SecondCut)
-            fraction = thirdCutX;
-
-        float x =
-            boardPosition.x -
-            rootWorldWidth * 0.5f +
-            rootWorldWidth * fraction;
-
-        float y =
-            boardPosition.y + guideYOffset;
+        if (stage == RootStage.FirstCut || stage == RootStage.SecondCut)
+        {
+            splitIndex = stage == RootStage.FirstCut ? 1 : 2;
+            nextPieces = splitIndex == 1 ? secondCutSprites : thirdCutSprites;
+            fraction = splitIndex == 1 ? secondCutX : thirdCutX;
+            if (spawnedPieces.Count > splitIndex)
+                section = spawnedPieces[splitIndex].beforeRenderer;
+        }
 
         float z = cutGuide != null
             ? cutGuide.transform.position.z
             : transform.position.z;
 
-        return new Vector3(x, y, z);
+        if (section == null)
+            return new Vector3(boardPosition.x, boardPosition.y + guideYOffset, z);
+
+        if (HasSprites(nextPieces, splitIndex + 2))
+        {
+            float leftWidth = nextPieces[splitIndex].bounds.size.x;
+            float rightWidth = nextPieces[splitIndex + 1].bounds.size.x;
+            fraction = Mathf.Clamp(leftWidth / Mathf.Max(0.001f, leftWidth + rightWidth), 0.15f, 0.85f);
+        }
+
+        Bounds bounds = section.bounds;
+        return new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, fraction), bounds.center.y + guideYOffset, z);
     }
 
     // =====================================
@@ -1059,6 +1361,7 @@ public class GoldenRootCutting : MonoBehaviour
 
     void HideKnife()
     {
+        EndSwipe();
         if (knifeRenderer != null)
             knifeRenderer.enabled = false;
     }

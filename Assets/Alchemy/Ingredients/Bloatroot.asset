@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Bloatroot
+  m_EditorClassIdentifier: 
+  id: Bloatroot
+  englishName: "Bloatroot"
+  russianName: "Пузокорень"
+  englishDescription: "Three bulbous lobes sit atop a mound of red fibers."
+  russianDescription: "Три пузатые доли над пучком рыжих волокон."
+  category: 1
+  rarity: 1
+  icon: {fileID: 21300000, guid: bb3f340cae855d0c8f6b79efebb23548, type: 3}
+  whole: {fileID: 21300000, guid: bb3f340cae855d0c8f6b79efebb23548, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: 21300000, guid: d487aae03f425617bf8aaec15e901777, type: 3}
+  - {fileID: 21300000, guid: 43db4677dfd35e609bde7472e736276f, type: 3}
+  - {fileID: 21300000, guid: e94ca6fc4d385e309dea392a2bd29e31, type: 3}
+  - {fileID: 21300000, guid: 71ec77dd64235b04bc280f520b2d48a8, type: 3}
+  - {fileID: 21300000, guid: c361b14e1aa4533a9ffbe5c7a598af77, type: 3}
+  - {fileID: 21300000, guid: ec4fd2f5ba5b531b9424bef2097da9e2, type: 3}
+  - {fileID: 21300000, guid: 013d4368c591563791b311f3cc2c907e, type: 3}
+  - {fileID: 21300000, guid: 3171dd13f8225c03a4e3a71843ab4478, type: 3}
+  - {fileID: 21300000, guid: 9c09d88bc04e5f9393e346b239de4588, type: 3}
+  - {fileID: 21300000, guid: 1acf5b2cab4a5876b05b8524934e15f3, type: 3}
+  - {fileID: 21300000, guid: e72dbc6de2585bdb99939763b6e09d77, type: 3}
+  - {fileID: 21300000, guid: 03eed674708d5a449370f92950aecfb2, type: 3}
+  - {fileID: 21300000, guid: 4529c743f63d54bb86581b46133c22cd, type: 3}
+  controlPoints:
+  - {x: 0.27, y: 0}
+  - {x: 0.53, y: 0}
+  - {x: 0.74, y: 0}
+  properties:
+  - effect: 5
+    strength: 5
+  - effect: 6
+    strength: 3
+  pigment: {r: 0.81569, g: 0.40392, b: 0.38431, a: 1}
+  actions: 3
+  animationSeconds: 0.096
+  processingSound: {fileID: 8300000, guid: 68228a4f78cfdb74f8f6eb245dce05bc, type: 3}
+  soundVolume: 0.51
+  soundPitch: 1.000
+  price: 8
+  salesRequired: 2
+  discoveriesRequired: 1
+  upgradeRequired: 0

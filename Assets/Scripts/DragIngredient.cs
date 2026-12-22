@@ -13,6 +13,11 @@ public class DragIngredient : MonoBehaviour
     public Collider2D bottleCollider;
     public Transform bottleLiquid;
     public float fillingTime = 3f;
+    [SerializeField] private AudioClip bottlePouringSound;
+    [Range(0f, 1f)] [SerializeField] private float pouringVolume = 0.34f;
+    private AudioSource pouringAudio;
+    private bool pouringSoundRequested;
+    private bool appliedLiquidColor;
 
     [Header("Liquid Surface")]
     public Transform liquidTop;
@@ -42,10 +47,12 @@ public class DragIngredient : MonoBehaviour
 
     private bool isFilling;
     private bool bottleFilled;
-    private float fillProgress;
+    private float fillProgress, flow, wavePhase, nextPourSpark;
 
     private SpriteRenderer liquidRenderer;
     private SpriteRenderer topRenderer;
+    private SpriteRenderer bottleRenderer;
+    private BottleLight bottleLight;
 
     private Vector3 liquidFullScale;
     private Vector3 liquidFullPosition;
@@ -69,6 +76,8 @@ public class DragIngredient : MonoBehaviour
     public bool IsInMortar => isInMortar;
     public bool IsBottleFilled => bottleFilled;
     public bool IsCorkPlaced => corkPlaced;
+    internal bool IsCorkSettled { get; private set; }
+    internal bool IngredientOnly { get; set; }
 
     void Start()
     {
@@ -76,8 +85,19 @@ public class DragIngredient : MonoBehaviour
 
         ingredientCollider = GetComponent<Collider2D>();
         startPosition = transform.position;
+        if (IngredientOnly) return;
 
         InitializeLiquid();
+        if (bottleCollider && bottleCollider.TryGetComponent(out bottleRenderer))
+            bottleLight = new BottleLight(bottleRenderer);
+        if (bottlePouringSound != null)
+        {
+            pouringAudio = gameObject.AddComponent<AudioSource>();
+            pouringAudio.playOnAwake = false;
+            pouringAudio.loop = true;
+            pouringAudio.clip = bottlePouringSound;
+            pouringAudio.volume = pouringVolume;
+        }
 
         if (bottleCork != null)
         {
@@ -89,13 +109,28 @@ public class DragIngredient : MonoBehaviour
 
     void Update()
     {
-        if (Mouse.current == null || mainCamera == null)
+        UpdatePouringVolume();
+        if (RecipeJournal.BlocksBrewingInput)
+        {
+            isFilling = false;
+            SetPouringSound(false);
+            SetPourVisual(false, false);
             return;
+        }
+        if (Mouse.current == null || mainCamera == null)
+        {
+            SetPouringSound(false);
+            SetPourVisual(false, false);
+            return;
+        }
 
         HandleIngredientDragging();
-        HandleBottleFilling();
-        HandleLiquidSurface();
-        HandleCorkDragging();
+        if (!IngredientOnly)
+        {
+            HandleBottleFilling();
+            if (fillProgress > 0) UpdateLiquidVisuals();
+            HandleCorkDragging();
+        }
     }
 
     // ==================================
@@ -109,7 +144,7 @@ public class DragIngredient : MonoBehaviour
 
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             ingredientCollider.OverlapPoint(mouse))
         {
             isDragging = true;
@@ -122,6 +157,7 @@ public class DragIngredient : MonoBehaviour
             target.z = transform.position.z;
 
             transform.position = target;
+            ingredientManager?.DiscardBin?.GuideDrop(mortarCollider, transform.position);
         }
 
         if (isDragging &&
@@ -134,15 +170,11 @@ public class DragIngredient : MonoBehaviour
             {
                 bool accepted =
                     ingredientManager != null &&
-                    ingredientManager.TrySelectIngredient(name);
+                    ingredientManager.TrySelectIngredient(name, GetComponent<SpriteRenderer>());
 
                 if (accepted)
                 {
-                    Vector3 target =
-                        ingredientManager.GetIngredientPosition(
-                            mortarCollider.transform.position,
-                            name
-                        );
+                    Vector3 target = mortarCollider.bounds.center;
 
                     target.z = transform.position.z;
                     transform.position = target;
@@ -153,12 +185,12 @@ public class DragIngredient : MonoBehaviour
                 }
                 else
                 {
-                    transform.position = startPosition;
+                    ShopMotion.Settle(transform, startPosition);
                 }
             }
             else
             {
-                transform.position = startPosition;
+                ShopMotion.Settle(transform, startPosition);
             }
         }
     }
@@ -166,6 +198,26 @@ public class DragIngredient : MonoBehaviour
     // ==================================
     // INITIAL LIQUID SETUP
     // ==================================
+
+    // The herb also owns the shared bottle. A replacement must see the
+    // authored sizes, even after repeatedly discarding herbs from the mortar.
+    internal void RestoreStationVisuals()
+    {
+        if (liquidRenderer)
+        {
+            bottleLiquid.localScale = liquidFullScale;
+            bottleLiquid.localPosition = liquidFullPosition;
+            PotionLiquidColor.SetMotion(liquidRenderer, Vector4.zero);
+            SetAlpha(liquidRenderer, liquidBaseAlpha);
+        }
+        if (topRenderer)
+        {
+            liquidTop.localScale = topFullScale;
+            liquidTop.localPosition = topFullPosition;
+            liquidTop.localRotation = topOriginalRotation;
+            SetAlpha(topRenderer, topBaseAlpha);
+        }
+    }
 
     void InitializeLiquid()
     {
@@ -244,42 +296,90 @@ public class DragIngredient : MonoBehaviour
             liquidRenderer == null ||
             bottleFilled)
         {
+            SetPouringSound(false);
+            SetPourVisual(false, false);
             return;
         }
 
         Vector3 mouse = GetMouseWorldPosition();
 
-        bool insideBottle =
-            bottleCollider.OverlapPoint(mouse);
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            isFilling = insideBottle;
-        }
-
-        if (Mouse.current.leftButton.wasReleasedThisFrame ||
-            !insideBottle)
-        {
+        // Capture a valid press. A small sideways drift should not interrupt the pour.
+        if (ShopMotion.WorldPress)
+            isFilling = bottleCollider.OverlapPoint(mouse);
+        if (!Mouse.current.leftButton.isPressed)
             isFilling = false;
-        }
 
-        if (isFilling && Mouse.current.leftButton.isPressed)
+        bool pouring = SetPourVisual(isFilling, !isFilling);
+        SetPouringSound(pouring);
+        float dt = Time.deltaTime;
+        flow = Mathf.Lerp(flow, pouring ? 1f : 0f, 1f - Mathf.Exp(-12f * dt));
+        if (pouring)
         {
-            fillProgress +=
-                Time.deltaTime / Mathf.Max(0.1f, fillingTime);
+            if (!appliedLiquidColor && ingredientManager != null)
+            {
+                PotionLiquidColor.Apply(liquidRenderer, ingredientManager.MixedPigment);
+                PotionLiquidColor.Apply(topRenderer, ingredientManager.MixedPigment);
+                appliedLiquidColor = true;
+            }
 
-            fillProgress = Mathf.Clamp01(fillProgress);
-
-            UpdateLiquidVisuals();
-
+            float duration = Mathf.Max(.1f, fillingTime * .65f);
+            fillProgress = Mathf.Min(1f, fillProgress + flow * dt / duration);
             if (fillProgress >= 1f)
             {
                 bottleFilled = true;
                 isFilling = false;
+                SetPouringSound(false);
+                SetPourVisual(false, false);
 
+                ShopActionAudio.Play(ShopActionAudio.Cue.BottleFilled);
+                ShopJuice.BottleMagic(bottleRenderer, false);
                 Debug.Log("Potion bottled!");
             }
         }
+    }
+
+    private bool SetPourVisual(bool held, bool hint)
+    {
+        if (IngredientOnly) return false;
+        bottleLight?.Show(hint, bottleFilled && isActiveAndEnabled && !RecipeJournal.BlocksBrewingInput);
+        if (ingredientManager) ingredientManager.SetBottleFilling(held);
+        return held;
+    }
+
+    private void SetPouringSound(bool pouring)
+    {
+        if (pouringAudio == null || pouringSoundRequested == pouring)
+            return;
+
+        pouringSoundRequested = pouring;
+        if (pouring && !pouringAudio.isPlaying)
+        {
+            pouringAudio.volume = 0;
+            // Skip the quiet lead-in so the stream starts with the first visible drop.
+            pouringAudio.time = Mathf.Min(.45f, bottlePouringSound.length * .2f);
+            pouringAudio.Play();
+        }
+    }
+
+    private void UpdatePouringVolume()
+    {
+        if (!pouringAudio || !pouringAudio.isPlaying) return;
+        pouringAudio.pitch = Mathf.Lerp(.84f, .96f, fillProgress);
+        pouringAudio.volume = Mathf.MoveTowards(pouringAudio.volume, pouringSoundRequested ? pouringVolume : 0, Time.unscaledDeltaTime * 6);
+        if (!pouringSoundRequested && pouringAudio.volume <= 0) pouringAudio.Stop();
+    }
+
+    private void OnDestroy()
+    {
+        bottleLight?.Dispose();
+    }
+
+    private void OnDisable()
+    {
+        pouringSoundRequested = false;
+        if (pouringAudio) pouringAudio.Stop();
+        bottleLight?.Show(false, false);
+        if (!IngredientOnly && ingredientManager) ingredientManager.SetBottleFilling(false);
     }
 
     // ==================================
@@ -288,128 +388,35 @@ public class DragIngredient : MonoBehaviour
 
     void UpdateLiquidVisuals()
     {
-        if (bottleLiquid == null ||
-            liquidRenderer == null ||
-            liquidRenderer.sprite == null)
+        if (!liquidRenderer || !liquidRenderer.sprite) return;
+        float alpha = Mathf.SmoothStep(0, 1, fillProgress / .09f);
+        float level = Mathf.Lerp(.058f, .934f, fillProgress);
+        if (bottleFilled)
+            flow *= Mathf.Exp(-4.5f * Time.deltaTime);
+        wavePhase += Time.deltaTime * waveSpeed * (1f + flow);
+        float energy = (.12f + .88f * flow) * alpha;
+        float wave = Mathf.Sin(wavePhase) * waveAmplitude * energy;
+        float height = liquidFullTopY - liquidBottomY;
+        float surfaceY = liquidBottomY + level * height + wave + waveYOffset;
+        float cutoff = (surfaceY - liquidBottomY) / Mathf.Max(.01f, height);
+        PotionLiquidColor.SetMotion(liquidRenderer, new Vector4(0, 0, cutoff, 2));
+        SetAlpha(liquidRenderer, liquidBaseAlpha * alpha);
+
+        if (!topRenderer || !topRenderer.sprite) return;
+        // The rounded foot is narrower. Let the meniscus spread as the bottle fills.
+        float foot = Mathf.SmoothStep(0f, 1f, fillProgress / .135f);
+        liquidTop.localScale = Vector3.Scale(topFullScale, new Vector3(.74f + .26f * foot, .66f + .26f * flow, 1));
+        float centerOffset = topRenderer.sprite.bounds.center.y * liquidTop.localScale.y;
+        liquidTop.localPosition = new Vector3(topFullPosition.x, surfaceY - centerOffset, topFullPosition.z);
+        liquidTop.localRotation = topOriginalRotation *
+            Quaternion.Euler(0f, 0f, Mathf.Sin(wavePhase * .85f) * waveRotation * energy);
+        SetAlpha(topRenderer, topBaseAlpha * alpha);
+        if (isFilling && fillProgress > .06f && Time.time >= nextPourSpark)
         {
-            return;
+            nextPourSpark = Time.time + .21f;
+            var b = topRenderer.bounds;
+            ShopJuice.Glints(bottleRenderer, b.center, new Vector2(b.extents.x * .82f, .075f), 3, .18f);
         }
-
-        Sprite sprite = liquidRenderer.sprite;
-
-        // Scale relative to the ORIGINAL
-        // size of the artist's sprite.
-        float currentScaleY =
-            liquidFullScale.y * fillProgress;
-
-        bottleLiquid.localScale = new Vector3(
-            liquidFullScale.x,
-            Mathf.Max(0.00001f, currentScaleY),
-            liquidFullScale.z
-        );
-
-        // Keep the visible bottom fixed.
-        float bottomSpriteOffset =
-            sprite.bounds.min.y * currentScaleY;
-
-        bottleLiquid.localPosition = new Vector3(
-            liquidFullPosition.x,
-            liquidBottomY - bottomSpriteOffset,
-            liquidFullPosition.z
-        );
-
-        // Fade in quickly at the start.
-        float alpha =
-            Mathf.Clamp01(fillProgress / 0.08f);
-
-        SetAlpha(
-            liquidRenderer,
-            liquidBaseAlpha * alpha
-        );
-
-        UpdateLiquidTop(alpha);
-    }
-
-    // ==================================
-    // LIQUID SURFACE
-    // ==================================
-
-    void UpdateLiquidTop(float alpha)
-    {
-        if (liquidTop == null || topRenderer == null)
-            return;
-
-        float currentSurfaceY = Mathf.Lerp(
-            liquidBottomY,
-            liquidFullTopY,
-            fillProgress
-        );
-
-        liquidTop.localScale = topFullScale;
-
-        float centerOffset = 0f;
-
-        if (topRenderer.sprite != null)
-        {
-            centerOffset =
-                topRenderer.sprite.bounds.center.y *
-                topFullScale.y;
-        }
-
-        liquidTop.localPosition = new Vector3(
-            topFullPosition.x,
-            currentSurfaceY - centerOffset + waveYOffset,
-            topFullPosition.z
-        );
-
-        SetAlpha(
-            topRenderer,
-            topBaseAlpha * alpha
-        );
-    }
-
-    void HandleLiquidSurface()
-    {
-        if (liquidTop == null ||
-            topRenderer == null ||
-            fillProgress <= 0f)
-        {
-            return;
-        }
-
-        float movement =
-            Mathf.Sin(Time.time * waveSpeed) *
-            waveAmplitude;
-
-        float rotation =
-            Mathf.Sin(Time.time * waveSpeed * 0.7f) *
-            waveRotation;
-
-        float centerOffset = 0f;
-
-        if (topRenderer.sprite != null)
-        {
-            centerOffset =
-                topRenderer.sprite.bounds.center.y *
-                topFullScale.y;
-        }
-
-        float currentSurfaceY = Mathf.Lerp(
-            liquidBottomY,
-            liquidFullTopY,
-            fillProgress
-        );
-
-        liquidTop.localPosition = new Vector3(
-            topFullPosition.x,
-            currentSurfaceY - centerOffset +
-                waveYOffset + movement,
-            topFullPosition.z
-        );
-
-        liquidTop.localRotation =
-            topOriginalRotation *
-            Quaternion.Euler(0f, 0f, rotation);
     }
 
     void SetAlpha(SpriteRenderer renderer, float alpha)
@@ -439,7 +446,7 @@ public class DragIngredient : MonoBehaviour
 
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             corkCollider.OverlapPoint(mouse))
         {
             isDraggingCork = true;
@@ -469,13 +476,17 @@ public class DragIngredient : MonoBehaviour
 
             if (distance <= corkSnapDistance)
             {
-                bottleCork.position = new Vector3(
-                    corkPoint.position.x,
-                    corkPoint.position.y,
-                    corkStartPosition.z
-                );
+                ShopMotion.Settle(bottleCork, new Vector3(corkPoint.position.x, corkPoint.position.y,
+                    corkStartPosition.z), .16f, .045f, onFinish: () =>
+                {
+                    ShopActionAudio.Play(ShopActionAudio.Cue.Cork);
+                    ShopJuice.BottleMagic(bottleRenderer, true);
+                    IsCorkSettled = true;
+                    if (ingredientManager) AlchemySession.MarkBrewed(ingredientManager.Batch);
+                });
 
                 corkPlaced = true;
+                NarrativeManager.PotionBrewed(ingredientManager.Batch);
 
                 Debug.Log(
                     "Potion complete! Bottle sealed!"
@@ -483,7 +494,7 @@ public class DragIngredient : MonoBehaviour
             }
             else
             {
-                bottleCork.position = corkStartPosition;
+                ShopMotion.Settle(bottleCork, corkStartPosition);
             }
         }
     }

@@ -1,0 +1,767 @@
+fileFormatVersion: 2
+guid: 9948a67581582de1e62c3c2108e50ada
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 836443368833397449
+    second: PackHerb
+  - first:
+      213: 149143022076512245
+    second: PackRedBerry
+  - first:
+      213: 623116148000853410
+    second: PackGoldenRoot
+  - first:
+      213: 365393873785955977
+    second: PackBlueFlower
+  - first:
+      213: 933139562386284331
+    second: PackPurpleMushroom
+  - first:
+      213: 808554978156261846
+    second: SproutHerb
+  - first:
+      213: 217856349721859683
+    second: SproutRedBerry
+  - first:
+      213: 149246143897503899
+    second: SproutGoldenRoot
+  - first:
+      213: 71522164572506228
+    second: SproutBlueFlower
+  - first:
+      213: 203402976390538788
+    second: SproutPurpleMushroom
+  - first:
+      213: 1071061670588867887
+    second: BudHerb
+  - first:
+      213: 694232623185801940
+    second: BudRedBerry
+  - first:
+      213: 471747454372393560
+    second: BudGoldenRoot
+  - first:
+      213: 60711102723448991
+    second: BudBlueFlower
+  - first:
+      213: 190986304429621450
+    second: BudPurpleMushroom
+  - first:
+      213: 686366311948374890
+    second: RipeHerb
+  - first:
+      213: 1132949719505691926
+    second: RipeRedBerry
+  - first:
+      213: 913994623286949162
+    second: RipeGoldenRoot
+  - first:
+      213: 423738783820268442
+    second: RipeBlueFlower
+  - first:
+      213: 1107720474993700768
+    second: RipePurpleMushroom
+  - first:
+      213: 1137023632723481291
+    second: ItemHerb
+  - first:
+      213: 623459686854459928
+    second: ItemRedBerry
+  - first:
+      213: 369774345941119746
+    second: ItemGoldenRoot
+  - first:
+      213: 573811159261267683
+    second: ItemBlueFlower
+  - first:
+      213: 460921435938543821
+    second: ItemPurpleMushroom
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PackHerb
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 1013
+        width: 197
+        height: 194
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 735adcc5fe61494dd2b8ecb9433d59cc
+      internalID: 836443368833397449
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PackRedBerry
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 1013
+        width: 195
+        height: 194
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5adde1eb1115e78530bf290a360cc370
+      internalID: 149143022076512245
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PackGoldenRoot
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 1013
+        width: 193
+        height: 194
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 831fcd4a9d97e7d139820e339ede06f1
+      internalID: 623116148000853410
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PackBlueFlower
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 1013
+        width: 196
+        height: 194
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 974c72a619eb539603e075dab9665ea3
+      internalID: 365393873785955977
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PackPurpleMushroom
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 1014
+        width: 198
+        height: 193
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c5d83f72ef34dcd11ac7d788887ac50
+      internalID: 933139562386284331
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SproutHerb
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 819
+        width: 182
+        height: 102
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5e8a4123dbe5868c5dd3904b7b86332
+      internalID: 808554978156261846
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SproutRedBerry
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 819
+        width: 157
+        height: 103
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9581f25b2df12f7118f1a0196b2e1d10
+      internalID: 217856349721859683
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SproutGoldenRoot
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 814
+        width: 145
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af016b42730820ceadfa66788644c080
+      internalID: 149246143897503899
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SproutBlueFlower
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 819
+        width: 156
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3355f936d08e7587704699593e53cecc
+      internalID: 71522164572506228
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SproutPurpleMushroom
+      rect:
+        serializedVersion: 2
+        x: 1069
+        y: 818
+        width: 108
+        height: 104
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18b8fff7122e0db24f8a8eee4b99eddd
+      internalID: 203402976390538788
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BudHerb
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 573
+        width: 171
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 865cec79c9356b0eb5f676a556a07792
+      internalID: 1071061670588867887
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BudRedBerry
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 573
+        width: 173
+        height: 154
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f730cb2da25597132db99908bcb6e85
+      internalID: 694232623185801940
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BudGoldenRoot
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 558
+        width: 176
+        height: 178
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 298a048a13e8e43098c543be2ed89ed7
+      internalID: 471747454372393560
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BudBlueFlower
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 569
+        width: 187
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d15d171ce814fe4007058f68098d1ec
+      internalID: 60711102723448991
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BudPurpleMushroom
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 575
+        width: 156
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5118642f71efb93807951778496e5a4
+      internalID: 190986304429621450
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RipeHerb
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 303
+        width: 207
+        height: 213
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5b68f9ad7267b83ae7b54ba76ed6c72
+      internalID: 686366311948374890
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RipeRedBerry
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 305
+        width: 219
+        height: 207
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 654b890966ecb560d0993ad13da47140
+      internalID: 1132949719505691926
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RipeGoldenRoot
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 301
+        width: 227
+        height: 215
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91f37104d2887080d4cb3143864bd7de
+      internalID: 913994623286949162
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RipeBlueFlower
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 304
+        width: 213
+        height: 204
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0845e418bc20ac8c1f3627a26d79b8b
+      internalID: 423738783820268442
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RipePurpleMushroom
+      rect:
+        serializedVersion: 2
+        x: 1016
+        y: 305
+        width: 212
+        height: 193
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6cc9e23b9c02692f04349f9791f9948
+      internalID: 1107720474993700768
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ItemHerb
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 49
+        width: 195
+        height: 182
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25e6b2699a1c112a9f031c5c295410da
+      internalID: 1137023632723481291
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ItemRedBerry
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 53
+        width: 194
+        height: 180
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 669a51c124fd7376cf44d9f68a881d35
+      internalID: 623459686854459928
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ItemGoldenRoot
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 53
+        width: 225
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c42048459f1297e3fb35bc73650d452
+      internalID: 369774345941119746
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ItemBlueFlower
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 56
+        width: 190
+        height: 175
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f6022844139ac589a75b76feed1e7e2
+      internalID: 573811159261267683
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ItemPurpleMushroom
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 45
+        width: 205
+        height: 186
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbb3c567bcb39dea5f4eb763f0e07446
+      internalID: 460921435938543821
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PackHerb: 836443368833397449
+      PackRedBerry: 149143022076512245
+      PackGoldenRoot: 623116148000853410
+      PackBlueFlower: 365393873785955977
+      PackPurpleMushroom: 933139562386284331
+      SproutHerb: 808554978156261846
+      SproutRedBerry: 217856349721859683
+      SproutGoldenRoot: 149246143897503899
+      SproutBlueFlower: 71522164572506228
+      SproutPurpleMushroom: 203402976390538788
+      BudHerb: 1071061670588867887
+      BudRedBerry: 694232623185801940
+      BudGoldenRoot: 471747454372393560
+      BudBlueFlower: 60711102723448991
+      BudPurpleMushroom: 190986304429621450
+      RipeHerb: 686366311948374890
+      RipeRedBerry: 1132949719505691926
+      RipeGoldenRoot: 913994623286949162
+      RipeBlueFlower: 423738783820268442
+      RipePurpleMushroom: 1107720474993700768
+      ItemHerb: 1137023632723481291
+      ItemRedBerry: 623459686854459928
+      ItemGoldenRoot: 369774345941119746
+      ItemBlueFlower: 573811159261267683
+      ItemPurpleMushroom: 460921435938543821
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

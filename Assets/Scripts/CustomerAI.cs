@@ -38,6 +38,9 @@ public class CustomerAI : MonoBehaviour
     private static CustomerMood savedMood =
         CustomerMood.Neutral;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    internal static void ResetVisit() => savedCustomerIndex = -1;
+
     void Start()
     {
         LoadCustomerState();
@@ -53,7 +56,7 @@ public class CustomerAI : MonoBehaviour
                     "Kind, shy, caring, easily worried.";
 
                 backstory =
-                    "A young traveler seeking medicine " +
+                    "A fox courier seeking help " +
                     "for his sick younger brother.";
 
                 speakingStyle =
@@ -68,7 +71,7 @@ public class CustomerAI : MonoBehaviour
                     "Energetic, confident, impatient, adventurous.";
 
                 backstory =
-                    "An explorer preparing for a dangerous " +
+                    "A hare clockmaker preparing for a dangerous " +
                     "journey through the frozen mountains.";
 
                 speakingStyle =
@@ -83,7 +86,7 @@ public class CustomerAI : MonoBehaviour
                     "Quiet, mysterious, thoughtful, melancholic.";
 
                 backstory =
-                    "A scholar troubled by strange dreams " +
+                    "A badger scholar troubled by strange dreams " +
                     "who has not slept peacefully for weeks.";
 
                 speakingStyle =
@@ -93,19 +96,23 @@ public class CustomerAI : MonoBehaviour
                 break;
         }
 
+        if (GameLanguage.IsRussian)
+            (customerName, personality, backstory, speakingStyle) = RussianCustomerDialogue.Profile(index);
+        if (MarketingSession.CurrentSource.HasValue) backstory += " " + MarketingSession.Greeting();
         LoadCustomerState();
     }
 
     public void LoadCustomerState()
     {
-        int index = SceneNavigation.CurrentCustomer;
+        int index = MarketingSession.Visit;
 
         if (savedCustomerIndex != index)
         {
             savedCustomerIndex = index;
-            savedRelationship = 50;
+            bool friendlyVisit = MarketingSession.CurrentSource is MarketingSource.NormalMarketing or MarketingSource.PigeonGift;
+            savedRelationship = friendlyVisit ? 65 : 50;
             savedMistakes = 0;
-            savedMood = CustomerMood.Neutral;
+            savedMood = friendlyVisit ? CustomerMood.Happy : CustomerMood.Neutral;
         }
 
         relationship = savedRelationship;
@@ -163,7 +170,7 @@ public class CustomerAI : MonoBehaviour
     private void SaveCustomerState()
     {
         savedCustomerIndex =
-            SceneNavigation.CurrentCustomer;
+            MarketingSession.Visit;
 
         savedRelationship = relationship;
         savedMistakes = mistakes;

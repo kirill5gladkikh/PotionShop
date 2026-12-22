@@ -32,6 +32,75 @@ public class IngredientSelector : MonoBehaviour
     [Header("Berry Juice")]
     public GameObject berryJuice;
     public float juiceExpansion = 1.5f;
+    [SerializeField] private BerryCrushVisual berryCrushVisual;
+    [SerializeField] private AudioClip[] berrySqueezes;
+    [SerializeField] private AudioClip berryFinishedSound;
+    [Range(0f, 1f)] [SerializeField] private float berrySoundVolume = 0.62f;
+    private AudioSource berryAudio;
+    private IngredientData variety;
+    private readonly List<Collider2D> arrangedPetals = new();
+    private readonly System.Random berrySoundRandom = new System.Random();
+
+    internal void Configure(IngredientData data)
+    {
+        variety = data;
+        if (data.category == IngredientKind.Berry)
+        {
+            requiredActions = data.actions;
+            berrySoundVolume = data.soundVolume;
+            if (data.processingSound) berrySqueezes = new[] { data.processingSound };
+            return;
+        }
+        if (data.category != IngredientKind.Flower || !data.whole || !data.residue || data.processed.Length == 0) return;
+        foreach (Transform child in transform)
+            if (child.name.StartsWith("Petal") || child.name == "FlowerCenter") child.gameObject.SetActive(false);
+        var renderer = GetComponent<SpriteRenderer>();
+        // Heartbloom uses the same five pieces on the shelf, in the hand and in the mortar.
+        bool assembled = data.id == "Heartbloom";
+        renderer.sprite = assembled ? data.residue : data.whole;
+        renderer.color = Color.white;
+        renderer.enabled = true;
+        bool blue = data.id == "BlueFlower";
+        Vector2 size = blue ? (Vector2)data.whole.bounds.size : data.whole.rect.size / data.whole.pixelsPerUnit;
+        for (int i = 0; i < data.controlPoints.Length; i++)
+        {
+            Vector2 point = data.controlPoints[i];
+            var petal = new GameObject($"Petal {i + 1}", typeof(SpriteRenderer), typeof(CircleCollider2D));
+            petal.transform.SetParent(transform, false);
+            petal.transform.localPosition = Vector2.Scale(point, size);
+            float angle = blue ? Mathf.Atan2(-point.x, point.y) * Mathf.Rad2Deg : -360f * i / data.controlPoints.Length;
+            petal.transform.localRotation = Quaternion.Euler(0, 0, angle);
+            var part = petal.GetComponent<SpriteRenderer>();
+            part.sprite = data.processed[i % data.processed.Length];
+            part.sharedMaterial = renderer.sharedMaterial;
+            part.sortingLayerID = renderer.sortingLayerID;
+            // The central disk covers each attachment point.
+            part.sortingOrder = renderer.sortingOrder - 1;
+            part.enabled = assembled;
+            var collider = petal.GetComponent<CircleCollider2D>();
+            collider.radius = Mathf.Max(part.sprite.bounds.extents.x, part.sprite.bounds.extents.y) * .82f;
+            if (assembled)
+            {
+                collider.offset = Vector2.up * .07f;
+                collider.radius = .36f;
+            }
+            collider.enabled = assembled;
+            arrangedPetals.Add(collider);
+        }
+    }
+
+    private void ShowPetals()
+    {
+        if (arrangedPetals.Count == 0) return;
+        spriteRenderer.sprite = variety.residue;
+        spriteRenderer.color = Color.white;
+        foreach (var petal in arrangedPetals)
+        {
+            petal.enabled = true;
+            petal.GetComponent<SpriteRenderer>().enabled = true;
+        }
+        FindFlowerPetals();
+    }
 
     [Header("Cutting Knife")]
     public Transform cuttingKnife;
@@ -114,6 +183,7 @@ public class IngredientSelector : MonoBehaviour
 
     private Transform activePetal;
     private Vector3 petalStartPosition;
+    private Quaternion petalRestRotation;
     private Vector3 petalDragOffset;
 
     private Bounds originalRootBounds;
@@ -148,6 +218,13 @@ public class IngredientSelector : MonoBehaviour
         if (spriteRenderer != null)
             originalColor = spriteRenderer.color;
 
+        if (processingType == ProcessingType.Crushing &&
+            (berryFinishedSound != null || (berrySqueezes != null && berrySqueezes.Length > 0)))
+        {
+            berryAudio = gameObject.AddComponent<AudioSource>();
+            berryAudio.playOnAwake = false;
+        }
+
         if (berryJuice != null)
         {
             originalJuiceScale =
@@ -165,6 +242,10 @@ public class IngredientSelector : MonoBehaviour
 
     void Update()
     {
+        if (RecipeJournal.BlocksBrewingInput)
+        {
+            return;
+        }
         if (Mouse.current == null ||
             mainCamera == null ||
             ingredientCollider == null ||
@@ -265,7 +346,7 @@ public class IngredientSelector : MonoBehaviour
         foreach (Collider2D col in colliders)
         {
             if (col != ingredientCollider &&
-                col.name.StartsWith("Petal"))
+                col.name.StartsWith("Petal") && col.enabled && col.gameObject.activeInHierarchy)
             {
                 petals.Add(col);
             }
@@ -297,7 +378,7 @@ public class IngredientSelector : MonoBehaviour
             }
         }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             clickedIngredient)
         {
             isDragging = true;
@@ -308,6 +389,7 @@ public class IngredientSelector : MonoBehaviour
             Mouse.current.leftButton.isPressed)
         {
             transform.position = mouse + dragOffset;
+            ingredientManager?.DiscardBin?.GuideDrop(processingArea, transform.position);
         }
 
         if (isDragging &&
@@ -320,25 +402,12 @@ public class IngredientSelector : MonoBehaviour
 
             if (insideArea &&
                 ingredientManager != null &&
-                ingredientManager.TrySelectIngredient(name))
+                ingredientManager.TrySelectIngredient(name, spriteRenderer))
             {
                 isSelected = true;
+                ShowPetals();
 
-                Vector3 target;
-
-                if (processingType == ProcessingType.Cutting)
-                {
-                    target = processingArea.bounds.center;
-                }
-                else
-                {
-                    target =
-                        ingredientManager.GetIngredientPosition(
-                            processingArea.bounds.center,
-                            name
-                        );
-                }
-
+                Vector3 target = processingArea.bounds.center;
                 target.z = transform.position.z;
                 transform.position = target;
 
@@ -351,7 +420,7 @@ public class IngredientSelector : MonoBehaviour
             }
             else
             {
-                transform.position = startPosition;
+                ShopMotion.Settle(transform, startPosition);
             }
         }
     }
@@ -384,9 +453,9 @@ public class IngredientSelector : MonoBehaviour
             return;
         }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             insideArea &&
-            ingredientCollider.OverlapPoint(mouse))
+            ingredientCollider.OverlapPoint(mouse) && ingredientManager.IsNearest(name, mouse))
         {
             actionCount++;
 
@@ -396,10 +465,29 @@ public class IngredientSelector : MonoBehaviour
             );
 
             ApplyProcessingVisuals(progress);
+            PlayBerrySound(progress >= 1f);
 
             if (progress >= 1f)
                 FinishProcessing();
         }
+    }
+
+    private void PlayBerrySound(bool finished)
+    {
+        if (berryAudio == null)
+            return;
+
+        AudioClip clip = finished ? berryFinishedSound :
+            berrySqueezes != null && berrySqueezes.Length > 0 ?
+                berrySqueezes[berrySoundRandom.Next(berrySqueezes.Length)] : null;
+        if (clip == null)
+            return;
+
+        berryAudio.clip = clip;
+        berryAudio.volume = berrySoundVolume;
+        berryAudio.pitch = (variety ? variety.soundPitch : 1f) *
+            (finished ? 1f : 0.97f + (float)berrySoundRandom.NextDouble() * 0.06f);
+        berryAudio.Play();
     }
 
     // ==================================
@@ -491,7 +579,7 @@ public class IngredientSelector : MonoBehaviour
     {
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (ShopMotion.WorldPress)
         {
             isCutting = processingArea.OverlapPoint(mouse);
             cutStartMousePosition = mouse;
@@ -681,6 +769,7 @@ public class IngredientSelector : MonoBehaviour
                 displayedBounds.center;
 
             slice.transform.position += correction;
+            slice.transform.SetParent(transform, true);
 
             pieces.Add(slice);
             pieceStartPositions.Add(
@@ -708,7 +797,7 @@ public class IngredientSelector : MonoBehaviour
     {
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (ShopMotion.WorldPress)
         {
             foreach (Collider2D petal in petals)
             {
@@ -719,6 +808,7 @@ public class IngredientSelector : MonoBehaviour
                 {
                     activePetal = petal.transform;
                     petalStartPosition = activePetal.position;
+                    petalRestRotation = activePetal.localRotation;
                     petalDragOffset =
                         activePetal.position - mouse;
                     break;
@@ -733,6 +823,9 @@ public class IngredientSelector : MonoBehaviour
         {
             Vector3 target = mouse + petalDragOffset;
 
+            activePetal.localRotation = Quaternion.Slerp(activePetal.localRotation,
+                petalRestRotation * Quaternion.Euler(0,0,Mathf.Clamp((target.x-petalStartPosition.x)*38,-20,20)),
+                Time.unscaledDeltaTime * 14);
             activePetal.position = new Vector3(
                 target.x,
                 target.y,
@@ -750,11 +843,19 @@ public class IngredientSelector : MonoBehaviour
             if (distance >= petalPullDistance)
                 DetachPetal();
             else
-                activePetal.position = petalStartPosition;
+            {
+                activePetal.localRotation = petalRestRotation;
+                if (SpreadPetals)
+                    activePetal.position = petalStartPosition;
+                else
+                    ShopMotion.Settle(activePetal, petalStartPosition, .15f, .025f);
+            }
 
             activePetal = null;
         }
     }
+
+    private bool SpreadPetals => variety && variety.id != "BlueFlower" && arrangedPetals.Count > 0;
 
     void DetachPetal()
     {
@@ -772,26 +873,36 @@ public class IngredientSelector : MonoBehaviour
             col.enabled = false;
         }
 
-        detached.SetParent(null, true);
-
         Vector3 center = processingArea.bounds.center;
-        Vector2 offset =
-            Random.insideUnitCircle * 0.25f;
-
-        detached.position = new Vector3(
-            center.x + offset.x,
-            center.y + offset.y,
-            detached.position.z
-        );
-
-        detached.rotation = Quaternion.Euler(
-            0f,
-            0f,
-            Random.Range(-80f, 80f)
-        );
-
+        center.z = detached.position.z;
+        Vector3 landing;
+        if (SpreadPetals)
+        {
+            // Each petal has its own place on the inner rim, independent of pull order.
+            float angle = 360f * arrangedPetals.IndexOf(col) / arrangedPetals.Count;
+            float radius = Mathf.Min(processingArea.bounds.extents.x, processingArea.bounds.extents.y) * .65f;
+            landing = center + Quaternion.Euler(0, 0, -angle) * Vector3.up * radius;
+            detached.localScale *= .66f;
+            detached.rotation = Quaternion.Euler(0, 0, 46f - angle);
+            var leaf = detached.GetComponent<SpriteRenderer>();
+            // Finish the settling motion even if the next press comes immediately.
+            ShopMotion.Settle(detached, landing, .19f, .065f,
+                onFinish: () => leaf.sortingOrder = spriteRenderer.sortingOrder - 1);
+        }
+        else
+        {
+            landing = center + (Vector3)(Random.insideUnitCircle * .25f);
+            detached.rotation = Quaternion.Euler(0, 0, Random.Range(-80f, 80f));
+            ShopMotion.Settle(detached, landing, .19f, .065f);
+        }
         pieces.Add(detached.gameObject);
-        pieceStartPositions.Add(detached.position);
+        pieceStartPositions.Add(landing);
+        if (detached.TryGetComponent<SpriteRenderer>(out var petal))
+        {
+            petal.sortingOrder = spriteRenderer.sortingOrder + 1;
+            ShopJuice.Material(petal, detached.position, new Color32(242,219,158,255), .61f);
+        }
+        ShopActionAudio.PlayIngredient(ShopActionAudio.Cue.PetalPulled, variety);
 
         if (petals.Count == 0)
             FinishProcessing();
@@ -806,7 +917,7 @@ public class IngredientSelector : MonoBehaviour
         Vector2 screen =
             Mouse.current.position.ReadValue();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (ShopMotion.WorldPress)
         {
             isProcessing =
                 insideArea &&
@@ -851,6 +962,12 @@ public class IngredientSelector : MonoBehaviour
 
     void ApplyProcessingVisuals(float progress)
     {
+        if (processingType == ProcessingType.Crushing && berryCrushVisual != null && berryCrushVisual.HasFrames)
+        {
+            berryCrushVisual.SetProgress(progress);
+            return;
+        }
+
         Vector3 targetScale = originalScale;
 
         if (processingType == ProcessingType.Grinding)
@@ -927,6 +1044,7 @@ public class IngredientSelector : MonoBehaviour
 
     void FinishProcessing()
     {
+        NarrativeManager.IngredientProcessed();
         isGround = true;
         isProcessing = false;
         isCutting = false;
@@ -943,20 +1061,26 @@ public class IngredientSelector : MonoBehaviour
         }
         else if (processingType != ProcessingType.Cutting)
         {
-            CreatePieces();
-
             if (processingType == ProcessingType.Crushing &&
-                berryJuice != null)
+                berryCrushVisual != null && berryCrushVisual.HasFrames)
             {
-                berryJuice.transform.SetParent(null, true);
-                pieces.Add(berryJuice);
-                pieceStartPositions.Add(
-                    berryJuice.transform.position
-                );
+                GameObject pulp = berryCrushVisual.CreatePulp();
+                pulp.transform.SetParent(transform, true);
+                pieces.Add(pulp);
+                pieceStartPositions.Add(pulp.transform.position);
+            }
+            else
+            {
+                CreatePieces();
+                if (processingType == ProcessingType.Crushing && berryJuice != null)
+                {
+                    pieces.Add(berryJuice);
+                    pieceStartPositions.Add(berryJuice.transform.position);
+                }
             }
         }
 
-        if (spriteRenderer != null)
+        if (spriteRenderer != null && (arrangedPetals.Count == 0 || SpreadPetals))
             spriteRenderer.enabled = false;
 
         if (cutGuide != null &&
@@ -1006,6 +1130,7 @@ public class IngredientSelector : MonoBehaviour
 
             piece.transform.localScale =
                 new Vector3(width, height, 1f);
+            piece.transform.SetParent(transform, true);
 
             pieces.Add(piece);
             pieceStartPositions.Add(piece.transform.position);
@@ -1023,10 +1148,11 @@ public class IngredientSelector : MonoBehaviour
 
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             IsMouseOverPieces(mouse))
         {
             isTransferring = true;
+            if (SpreadPetals) ResetPieces();
 
             transferOffset =
                 pieces[0].transform.position - mouse;
@@ -1035,6 +1161,8 @@ public class IngredientSelector : MonoBehaviour
         if (isTransferring &&
             Mouse.current.leftButton.isPressed)
         {
+            if (cauldronCollider && cauldronCollider.OverlapPoint(mouse))
+                ingredientManager?.ShowCauldronDropTarget();
             Vector3 target = mouse + transferOffset;
 
             Vector3 movement =
@@ -1051,11 +1179,13 @@ public class IngredientSelector : MonoBehaviour
             Mouse.current.leftButton.wasReleasedThisFrame)
         {
             isTransferring = false;
+            if (ingredientManager != null && ingredientManager.TryDropInBin(gameObject, mouse))
+                return;
 
             if (cauldronCollider != null &&
                 cauldronCollider.OverlapPoint(mouse))
             {
-                AddToCauldron();
+                AddToCauldron(mouse);
             }
             else
             {
@@ -1110,9 +1240,10 @@ public class IngredientSelector : MonoBehaviour
         }
     }
 
-    void AddToCauldron()
+    void AddToCauldron(Vector3 dropPoint)
     {
         isAddedToCauldron = true;
+        if (arrangedPetals.Count > 0) spriteRenderer.enabled = false;
 
         foreach (GameObject piece in pieces)
         {
@@ -1126,7 +1257,7 @@ public class IngredientSelector : MonoBehaviour
         if (ingredientManager != null)
         {
             ingredientManager.AddIngredientToCauldron(
-                gameObject.name
+                gameObject.name, dropPoint
             );
         }
 

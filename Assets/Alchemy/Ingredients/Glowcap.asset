@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Glowcap
+  m_EditorClassIdentifier: 
+  id: Glowcap
+  englishName: "Glowcap"
+  russianName: "Светошляпка"
+  englishDescription: "A slim turquoise bell with vivid green gills."
+  russianDescription: "Стройный бирюзовый колокольчик с зелёными пластинками."
+  category: 2
+  rarity: 1
+  icon: {fileID: 21300000, guid: 6c9fb307ec89572cbdff859dcf7d37d3, type: 3}
+  whole: {fileID: 21300000, guid: 6c9fb307ec89572cbdff859dcf7d37d3, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: 21300000, guid: deb8ccb869ef5c8289f36432e835ba72, type: 3}
+  - {fileID: 21300000, guid: c5c437e8d1ff5d48baf3010c0e415122, type: 3}
+  - {fileID: 21300000, guid: 2d170a492da65f40a1f1fb5bcee869e8, type: 3}
+  - {fileID: 21300000, guid: 591242270d775412a5d99b1a75a32322, type: 3}
+  - {fileID: 21300000, guid: e2ab8d20301953f498f8cb2b3a819317, type: 3}
+  - {fileID: 21300000, guid: d422ff94abb45494bff3f451f97aa027, type: 3}
+  - {fileID: 21300000, guid: cfd7e569d5e459dbb5cb72938961735a, type: 3}
+  controlPoints: []
+  properties:
+  - effect: 10
+    strength: 5
+  - effect: 23
+    strength: 2
+  pigment: {r: 0.45098, g: 0.86275, b: 0.75294, a: 1}
+  actions: 7
+  animationSeconds: 0.084
+  processingSound: {fileID: 0}
+  soundVolume: 0.51
+  soundPitch: 0.910
+  price: 6
+  salesRequired: 2
+  discoveriesRequired: 1
+  upgradeRequired: 0

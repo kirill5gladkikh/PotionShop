@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Heartbloom
+  m_EditorClassIdentifier: 
+  id: Heartbloom
+  englishName: "Heartbloom"
+  russianName: "Сердцецвет"
+  englishDescription: "Five crimson heart-shaped petals around a golden center."
+  russianDescription: "Розовые лепестки-сердечки и округлые оливковые листья."
+  category: 3
+  rarity: 1
+  icon: {fileID: 21300000, guid: 3e1f3c4edf1a58cd86a8e422a1d9aabf, type: 3}
+  whole: {fileID: 21300000, guid: 3e1f3c4edf1a58cd86a8e422a1d9aabf, type: 3}
+  residue: {fileID: 21300000, guid: b09ff4b3f52f5508b0bd256c3dfce082, type: 3}
+  processed:
+  - {fileID: 21300000, guid: 666197f4dff95722a2655cffcb55a947, type: 3}
+  controlPoints:
+  - {x: 0.000000, y: 0.292398}
+  - {x: 0.262723, y: 0.090356}
+  - {x: 0.162372, y: -0.236555}
+  - {x: -0.162372, y: -0.236555}
+  - {x: -0.262723, y: 0.090356}
+  properties:
+  - effect: 16
+    strength: 5
+  - effect: 17
+    strength: 3
+  pigment: {r: 0.85098, g: 0.44314, b: 0.51373, a: 1}
+  actions: 5
+  animationSeconds: 0.072
+  processingSound: {fileID: 0}
+  soundVolume: 0.51
+  soundPitch: 1.045
+  price: 7
+  salesRequired: 2
+  discoveriesRequired: 1
+  upgradeRequired: 0

@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e38c705d97a928d46bf1958e71693b17, type: 3}
+  m_Name: Balance
+  m_EditorClassIdentifier: Assembly-CSharp::GreenhouseSettings
+  font: {fileID: 11400000, guid: 3edea7b5eaa61be4ca20d30b0154bd48, type: 2}
+  rooms:
+  - {fileID: 21300000, guid: c6943620923a5e3c386f6918e706cb7c, type: 3}
+  - {fileID: 21300000, guid: 7e3c4880d24f5e2d9c51e6e1149d9fff, type: 3}
+  - {fileID: 21300000, guid: 08539903e352f86bc4d890e3b1f6f440, type: 3}
+  pots:
+  - {fileID: 1101006774996552314, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  - {fileID: 1116288050645495733, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  - {fileID: 2827377878519132, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  wood: {fileID: 692208361190515273, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  paper: {fileID: 736095752621432069, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  seeds: {fileID: 539011918256592912, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  wateringCan: {fileID: 1099416651636146800, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  droplets: {fileID: 490086469511359922, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  lantern: {fileID: 553695828903321793, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  watch: {fileID: 224318064498656295, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  star: {fileID: 643765817346897725, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  garland: {fileID: 1152241361644307935, guid: 8ede8cb8d512b725113a569180badf58, type: 3}
+  crops:
+  - ingredient: {fileID: 11400000, guid: 32b1b3c861544fddb3c553fd21e5721d, type: 2}
+    price: 3
+    supplyPrice: 2
+    seconds: 6
+    yieldCount: 3
+    startingSeeds: 1
+    startingStock: 3
+    harvests: 1
+    regrowthSeconds: 6
+    packet: {fileID: 836443368833397449, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    sprout: {fileID: 808554978156261846, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    bud: {fileID: 1071061670588867887, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    ripe: {fileID: 686366311948374890, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    item: {fileID: 1137023632723481291, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+  - ingredient: {fileID: 11400000, guid: 4b12948969ca467eb416e00b21bd3c8e, type: 2}
+    price: 4
+    supplyPrice: 4
+    seconds: 8
+    yieldCount: 3
+    startingSeeds: 1
+    startingStock: 2
+    harvests: 2
+    regrowthSeconds: 6
+    packet: {fileID: 149143022076512245, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    sprout: {fileID: 217856349721859683, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    bud: {fileID: 694232623185801940, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    ripe: {fileID: 1132949719505691926, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    item: {fileID: 623459686854459928, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+  - ingredient: {fileID: 11400000, guid: efc22e09356d4b14ab57ed5eff560930, type: 2}
+    price: 6
+    supplyPrice: 5
+    seconds: 12
+    yieldCount: 2
+    startingSeeds: 1
+    startingStock: 2
+    harvests: 1
+    regrowthSeconds: 6
+    packet: {fileID: 623116148000853410, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    sprout: {fileID: 149246143897503899, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    bud: {fileID: 471747454372393560, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    ripe: {fileID: 913994623286949162, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    item: {fileID: 369774345941119746, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+  - ingredient: {fileID: 11400000, guid: e5f3033e20be400faeef6d609f98fc58, type: 2}
+    price: 5
+    supplyPrice: 4
+    seconds: 9
+    yieldCount: 2
+    startingSeeds: 1
+    startingStock: 2
+    harvests: 1
+    regrowthSeconds: 6
+    packet: {fileID: 365393873785955977, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    sprout: {fileID: 71522164572506228, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    bud: {fileID: 60711102723448991, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    ripe: {fileID: 423738783820268442, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    item: {fileID: 573811159261267683, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+  - ingredient: {fileID: 11400000, guid: e25de2749efc45e7a6943ca87e542a4f, type: 2}
+    price: 7
+    supplyPrice: 5
+    seconds: 14
+    yieldCount: 2
+    startingSeeds: 1
+    startingStock: 2
+    harvests: 1
+    regrowthSeconds: 6
+    packet: {fileID: 933139562386284331, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    sprout: {fileID: 203402976390538788, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    bud: {fileID: 190986304429621450, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    ripe: {fileID: 1107720474993700768, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+    item: {fileID: 460921435938543821, guid: 9948a67581582de1e62c3c2108e50ada, type: 3}
+  fourthPotPrice: 18
+  fifthPotPrice: 24
+  sixthPotPrice: 30
+  repairPrice: 42
+  festivalPrice: 68
+  glazed:
+    price: 32
+    extraYield: 1
+  royal:
+    price: 60
+    extraYield: 2
+  heating:
+    price: 28
+    timeFactor: 0.8
+  insulation:
+    price: 55
+    timeFactor: 0.6
+  lampTimeFactor: 0.75

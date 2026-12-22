@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: RedBerry
+  m_EditorClassIdentifier: 
+  id: RedBerry
+  englishName: "Crimson Berry"
+  russianName: "Багровая ягода"
+  englishDescription: "A glossy red berry with a pale little crown."
+  russianDescription: "Блестящая красная ягода со светлой коронкой."
+  category: 0
+  rarity: 0
+  icon: {fileID: 6517624512427112601, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  whole: {fileID: 6517624512427112601, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: 6517624512427112601, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112602, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112603, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112604, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112605, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112606, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112607, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112608, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112609, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  - {fileID: 6517624512427112610, guid: c1a3eb8b93944190825cea7735c9fa16, type: 3}
+  controlPoints: []
+  properties:
+  - effect: 6
+    strength: 4
+  - effect: 0
+    strength: 3
+  pigment: {r: 0.70980, g: 0.16078, b: 0.27451, a: 1}
+  actions: 5
+  animationSeconds: 0.060
+  processingSound: {fileID: 0}
+  soundVolume: 0.44
+  soundPitch: 0.910
+  price: 0
+  salesRequired: 0
+  discoveriesRequired: 0
+  upgradeRequired: 0

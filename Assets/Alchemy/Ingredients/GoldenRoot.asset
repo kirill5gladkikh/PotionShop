@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: GoldenRoot
+  m_EditorClassIdentifier: 
+  id: GoldenRoot
+  englishName: "Golden Root"
+  russianName: "Золотой корень"
+  englishDescription: "A tapered golden root with a fresh cut scent."
+  russianDescription: "Золотистый заострённый корень со свежим запахом на срезе."
+  category: 1
+  rarity: 0
+  icon: {fileID: -1359308412015923672, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  whole: {fileID: -1359308412015923672, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: -3782770972190504237, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -2669491099563538566, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -3782770972190504237, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -7070527102913155888, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: 5620735366652223376, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -3782770972190504237, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -7070527102913155888, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: 4239750399522764540, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -3638041904214717845, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -266603797153070159, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: 7754106674005025268, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -6467890802752895935, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  - {fileID: -2698428154361564090, guid: f1e08e92f6ed5a947bf0f7678d838865, type: 3}
+  controlPoints:
+  - {x: 0.28, y: 0}
+  - {x: 0.49, y: 0}
+  - {x: 0.71, y: 0}
+  properties:
+  - effect: 1
+    strength: 4
+  - effect: 14
+    strength: 3
+  pigment: {r: 0.86667, g: 0.62745, b: 0.20392, a: 1}
+  actions: 3
+  animationSeconds: 0.060
+  processingSound: {fileID: 0}
+  soundVolume: 0.51
+  soundPitch: 1.090
+  price: 0
+  salesRequired: 0
+  discoveriesRequired: 0
+  upgradeRequired: 0

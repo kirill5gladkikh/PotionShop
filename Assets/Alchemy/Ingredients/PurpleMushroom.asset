@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: PurpleMushroom
+  m_EditorClassIdentifier: 
+  id: PurpleMushroom
+  englishName: "Dreamcap"
+  russianName: "Сонная шляпка"
+  englishDescription: "A violet cap balanced on a pale, soft stalk."
+  russianDescription: "Фиолетовая шляпка на светлой мягкой ножке."
+  category: 2
+  rarity: 0
+  icon: {fileID: 21300000, guid: d62840d0a210d5e44a3f32178372e7f9, type: 3}
+  whole: {fileID: 21300000, guid: d62840d0a210d5e44a3f32178372e7f9, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: 21300000, guid: d62840d0a210d5e44a3f32178372e7f9, type: 3}
+  - {fileID: 21300000, guid: a0ff69c044303e44586c504404abc1d8, type: 3}
+  - {fileID: 21300000, guid: 8239a307c1596274c8228601d20722cc, type: 3}
+  - {fileID: 21300000, guid: 4ea7b18969f05ab4d93ace2a506f90bc, type: 3}
+  - {fileID: 21300000, guid: 66eb835d584c3b14f9435d46d01fc215, type: 3}
+  - {fileID: 3791586935997036344, guid: 7e767b9660069ca478566d2af260dafc, type: 3}
+  - {fileID: 7830396390017398876, guid: 7e767b9660069ca478566d2af260dafc, type: 3}
+  controlPoints: []
+  properties:
+  - effect: 2
+    strength: 5
+  - effect: 7
+    strength: 3
+  pigment: {r: 0.52549, g: 0.34902, b: 0.76863, a: 1}
+  actions: 8
+  animationSeconds: 0.060
+  processingSound: {fileID: 0}
+  soundVolume: 0.58
+  soundPitch: 1.045
+  price: 0
+  salesRequired: 0
+  discoveriesRequired: 0
+  upgradeRequired: 0

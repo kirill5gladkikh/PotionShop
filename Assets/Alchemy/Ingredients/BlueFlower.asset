@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: BlueFlower
+  m_EditorClassIdentifier: 
+  id: BlueFlower
+  englishName: "Healing Blossom"
+  russianName: "Целебный цветок"
+  englishDescription: "Five blue petals around a soft yellow center."
+  russianDescription: "Пять синих лепестков вокруг светло-жёлтой сердцевины."
+  category: 3
+  rarity: 0
+  icon: {fileID: 21300000, guid: a25538fea89a546b9509472b47076b25, type: 3}
+  whole: {fileID: 21300000, guid: a25538fea89a546b9509472b47076b25, type: 3}
+  residue: {fileID: 21300000, guid: d90f25e3561a588abf03ad82687e9ed6, type: 3}
+  processed:
+  - {fileID: 21300000, guid: 66a0e39d63a156cdac44930addb7500d, type: 3}
+  - {fileID: 21300000, guid: 863cbfcdd19447a7b615c453d86fe0d5, type: 3}
+  - {fileID: 21300000, guid: b342f9d977894e238374d7fa0ea6ae36, type: 3}
+  - {fileID: 21300000, guid: e602538db4e549c492a25b2e4a8bff26, type: 3}
+  - {fileID: 21300000, guid: 481e1aa1f0c74059a7ac5dfdef4ef1a1, type: 3}
+  controlPoints:
+  - {x: 0, y: 0.26094}
+  - {x: 0.24816, y: 0.08063}
+  - {x: 0.15338, y: -0.21111}
+  - {x: -0.15338, y: -0.21111}
+  - {x: -0.24816, y: 0.08063}
+  properties:
+  - effect: 0
+    strength: 5
+  - effect: 7
+    strength: 2
+  pigment: {r: 0.43529, g: 0.67451, b: 0.83922, a: 1}
+  actions: 5
+  animationSeconds: 0.060
+  processingSound: {fileID: 0}
+  soundVolume: 0.44
+  soundPitch: 1.000
+  price: 0
+  salesRequired: 0
+  discoveriesRequired: 0
+  upgradeRequired: 0

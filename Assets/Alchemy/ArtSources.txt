@@ -1,0 +1,89 @@
+Potion Shop — происхождение ресурсов экспериментальной алхимии
+
+Новые изображения в IngredientSprites созданы встроенным инструментом OpenAI ImageGen.
+Исходники организованы по пяти категориям. В проект импортированы вырезанные спрайты
+целых ингредиентов и рабочих стадий. В промежуточных стадиях использованы кадры из тех
+же изображений. Корневые сегменты нарезаны из целого рисунка с подстановкой нарисованных
+срезов. Иконка Healing Blossom собрана из существующих лепестков Potion Shop.
+Лицензируемые сторонние изображения при подготовке не импортировались.
+
+Звуки ягод, ножа и ступки используют файлы проекта из Assets/Audio. Обложка книги,
+изображение флакона и голубь используют существующие ресурсы. Звуки шелеста,
+перелистывания и открытия рецепта синтезируются в ShopActionAudio.cs.
+
+Промпты встроенного ImageGen
+
+Общее начало
+Use case: illustration-story. Asset type: 2D Unity fantasy ingredient sprite sheet,
+[CATEGORY]. Transparent background. Wide 3:2 canvas with exactly six separate images in
+a rigorously equal three-column and two-row grid. Leave wide transparent margins between
+cells; center all six objects precisely on the 1/6, 1/2, 5/6 horizontal centers and 1/4,
+3/4 vertical centers.
+
+Berries — exec-b5509d06-9731-4bb6-8c24-6e586110d4db.png
+Top row left to right: ruby-free blue oval frostberry with pale snowy star crown and visible
+periwinkle veins; deep indigo moonberry a dark ribbed blackberry cluster with a crescent-shaped
+pale calyx; golden-orange sunberry a segmented lantern fruit with rust-colored star sepals.
+Bottom row left to right: respective same berries reduced to a juicy mashed small puddle
+with visible seeds and one recognisable matching peel.
+
+Roots — exec-10a749d1-a4e8-4d00-842f-bada91796b6e.png
+Top row left to right: dark umber Ironroot a knobby horizontal tuber with metallic-gray rings
+and forked end; pale lavender Whisperroot a slender horizontal crooked long root with thin
+tendrils and veining; red-russet Bloatroot a bulbous three-lobed horizontal root with tiny
+fibrous tips. Bottom row left to right: respective matching deliberate cut face samples and
+root segments, horizontal root tissue with concentric color and texture.
+
+Mushrooms — exec-d4967985-5ef7-4051-b181-7a19ba52913a.png
+Top row left to right: Madcap a crooked scarlet and violet spiky parasol with ivory rippled
+stalk; Glowcap a turquoise long thin bell mushroom with green gills; Gigglecap a cream and
+apricot cluster of wrinkled scalloped caps on a short stem. Bottom row left to right:
+respective matching torn halves rendered as a pair of separate cap-and-stalk fragments
+visibly from that individual mushroom.
+
+Flowers — exec-6ff3b6e3-140d-4090-8cda-cd80f596e8e2.png
+Top row left to right: Heartbloom a rosy crimson five heart-shaped petals with wide olive
+foliage; Snowbell a group of long icy-blue and ivory drooping bells on a curved green stem;
+Prideflower a royal plum dahlia with pointed yellow-tipped petals and thick leaves. Bottom row
+left to right: respective matching detached painted petals arranged loosely on the same row,
+keep distinctive silhouettes.
+
+Herbs — exec-5505ba6f-82db-4f8b-a42d-6820134b31d1.png
+Top row left to right: Silentleaf a slender muted sage-green twig with alternating long pointed
+leaves and gray undersides; Wildmint a branching mint sprig with crinkled rounded deep jade
+leaves and purple stems; Growleaf a broad three-lobed chartreuse vine sprig with curling
+tendril and pale veins. Bottom row left to right: respective matching freshly ground plant
+paste with recognizable shredded leaf fragments and subtle color.
+
+Общее окончание
+Warm cozy hand-painted winter potion shop game, authentic painterly gouache fills and layered
+ink-textured contours, understated handcrafted surfaces, illustrated book botanical style,
+consistent frontal/top-three-quarters tilt, soft upper left light, muted accents, unique
+detailed silhouettes at game scale. Each isolated illustration wholly contained inside its own
+cell and no external flourishes. No labels, frames, shadows outside silhouettes, characters or
+scenery.
+
+
+Мимика покупателя и эффекты Simple FX
+CustomerFox_pleased.png и CustomerFox_surprised.png — редактирование исходного
+CustomerFox.png встроенным OpenAI ImageGen. При подготовке спрайтов использована
+центральная часть лица. Силуэт, костюм, фон и позиция исходного портрета сохранены.
+Исходные варианты генерации
+exec-6a1d2275-8472-41ca-bc91-a4f052c1997a.png — довольная мимика
+exec-241d80d0-79f2-4494-985e-29dacfd85838.png — удивление
+
+Общий промпт
+Edit the supplied watercolor fox sprite for a one-frame expression change in Unity.
+[EXPRESSION] Limit changes strictly to the interior of the face around brows, eyes
+and mouth. Exact same canvas proportions, complete outer silhouette, pose, whiskers,
+framing, costume, scarf, ears, colors, linework, woodcut gouache texture and transparent
+background. No added objects, no text. This must substitute a frame in the same game
+character without shifting the ears, shoulders, bottom edge or any feature outside the face.
+
+Варианты EXPRESSION
+A pleased expression with smiling gently closed eyes, raised cheeks and a small, warm, confident smile.
+A surprised expression with slightly widened amber eyes, visibly lifted brows and a small round open mouth.
+
+Визуальные префабы пара, пыли и капель взяты из установленного пакета Synty Studios
+Simple FX – Cartoon Particles, Unity Asset Store. Настройки и материал для URP
+применяются только к создаваемым в игре экземплярам.

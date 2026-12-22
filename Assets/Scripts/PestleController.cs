@@ -12,12 +12,23 @@ public class PestleController : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private GrindIngredient herbGrind;
     private float originalZ;
+    private Quaternion restAngle;
+
+    public void ReplaceHerb(DragIngredient previous, DragIngredient replacement)
+    {
+        if (herb != previous)
+            return;
+
+        herb = replacement;
+        herbGrind = replacement.GetComponent<GrindIngredient>();
+    }
 
     void Start()
     {
         mainCamera = Camera.main;
         spriteRenderer = GetComponent<SpriteRenderer>();
         originalZ = transform.position.z;
+        restAngle = transform.localRotation;
 
         if (herb != null)
             herbGrind = herb.GetComponent<GrindIngredient>();
@@ -27,6 +38,10 @@ public class PestleController : MonoBehaviour
 
     void Update()
     {
+        if (RecipeJournal.BlocksBrewingInput)
+        {
+            return;
+        }
         spriteRenderer.enabled = false;
 
         if (Mouse.current == null ||
@@ -72,9 +87,15 @@ public class PestleController : MonoBehaviour
             }
         }
 
+        if (!canGrind && herb && herb.ingredientManager && herb.ingredientManager.DiscardBin)
+            canGrind = herb.ingredientManager.DiscardBin.HasExtraGrindingHerb;
+
         if (!canGrind)
             return;
 
+        var lean = Mathf.Clamp((world.x - mortarCollider.bounds.center.x) / mortarCollider.bounds.extents.x, -1f, 1f);
+        transform.localRotation = Quaternion.Slerp(transform.localRotation,
+            restAngle * Quaternion.Euler(0, 0, -lean * 13f), 1f - Mathf.Exp(-Time.deltaTime * 19f));
         spriteRenderer.enabled = true;
 
         transform.position = new Vector3(

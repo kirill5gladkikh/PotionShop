@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Sunberry
+  m_EditorClassIdentifier: 
+  id: Sunberry
+  englishName: "Sunberry"
+  russianName: "Солнечная ягода"
+  englishDescription: "An orange fruit shaped like a paper lantern."
+  russianDescription: "Оранжевый плод, похожий на бумажный фонарик."
+  category: 0
+  rarity: 1
+  icon: {fileID: 3334608468278607379, guid: 92547d52e759591a988ddc99efef3118, type: 3}
+  whole: {fileID: 3334608468278607379, guid: 92547d52e759591a988ddc99efef3118, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: 3334608468278607379, guid: 92547d52e759591a988ddc99efef3118, type: 3}
+  - {fileID: 3505837950808320159, guid: 92547d52e759591a988ddc99efef3118, type: 3}
+  - {fileID: 1789991658918708321, guid: 92547d52e759591a988ddc99efef3118, type: 3}
+  controlPoints: []
+  properties:
+  - effect: 1
+    strength: 5
+  - effect: 8
+    strength: 2
+  pigment: {r: 0.95294, g: 0.56471, b: 0.15294, a: 1}
+  actions: 4
+  animationSeconds: 0.096
+  processingSound: {fileID: 0}
+  soundVolume: 0.44
+  soundPitch: 1.045
+  price: 7
+  salesRequired: 2
+  discoveriesRequired: 1
+  upgradeRequired: 0

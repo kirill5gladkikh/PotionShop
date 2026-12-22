@@ -8,6 +8,9 @@ public class MushroomTear : MonoBehaviour
     [Header("Mushroom Sprites")]
     [SerializeField]
     private Sprite[] tearSprites = new Sprite[5];
+    private IngredientData variety;
+    private float tearEffort;
+    private float pullSide, pullBend;
 
     [Header("Final Mushroom Halves")]
     [SerializeField] private Sprite leftHalf;
@@ -32,9 +35,6 @@ public class MushroomTear : MonoBehaviour
     [Header("Final Tear")]
     [SerializeField] private float finalReturnSpeed = 18f;
 
-    [Header("Sprite Transition")]
-    [SerializeField] private float transitionSpeed = 14f;
-
     [Header("Potion Shop Integration")]
     [SerializeField] private Collider2D processingArea;
     [SerializeField] private IngredientManager ingredientManager;
@@ -44,11 +44,10 @@ public class MushroomTear : MonoBehaviour
     private Collider2D mushroomCollider;
 
     private SpriteRenderer spriteRenderer;
-    private SpriteRenderer transitionRenderer;
+    private readonly Vector3[] cutPositions = new Vector3[2];
 
     private float tearProgress;
     private float lastPressTime;
-    private float transitionAlpha;
 
     private bool isSelected;
     private bool isTorn;
@@ -61,7 +60,7 @@ public class MushroomTear : MonoBehaviour
     private Vector3 originalPosition;
     private Vector3 dragOffset;
 
-    private Vector3 halvesDragOffset;
+    private Vector3 localGrip;
 
     private readonly List<Transform> halves =
         new List<Transform>();
@@ -74,6 +73,18 @@ public class MushroomTear : MonoBehaviour
     // INITIALIZATION
     // ======================================
 
+    internal void Configure(IngredientData data)
+    {
+        variety = data;
+        if (data.processed.Length < 7 || !data.whole) return;
+        tearSprites = new[] { data.processed[0], data.processed[1], data.processed[2], data.processed[3], data.processed[4] };
+        leftHalf = data.processed[5];
+        rightHalf = data.processed[6];
+        progressPerPress = 100f / Mathf.Max(2, data.actions);
+
+        GetComponent<SpriteRenderer>().sprite = data.whole;
+    }
+
     void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -83,24 +94,6 @@ public class MushroomTear : MonoBehaviour
         originalPosition = transform.position;
 
         lastPressTime = Time.time;
-
-        GameObject overlay =
-            new GameObject("MushroomTransition");
-
-        overlay.transform.SetParent(transform, false);
-
-        transitionRenderer =
-            overlay.AddComponent<SpriteRenderer>();
-
-        transitionRenderer.sortingLayerID =
-            spriteRenderer.sortingLayerID;
-
-        transitionRenderer.sortingOrder =
-            spriteRenderer.sortingOrder + 1;
-
-        transitionRenderer.enabled = false;
-
-        UpdateSprite();
     }
 
     void Start()
@@ -135,6 +128,10 @@ public class MushroomTear : MonoBehaviour
 
     void Update()
     {
+        if (RecipeJournal.BlocksBrewingInput)
+        {
+            return;
+        }
         if (Mouse.current == null ||
             mainCamera == null ||
             isAddedToCauldron)
@@ -149,11 +146,11 @@ public class MushroomTear : MonoBehaviour
             return;
         }
 
-        // Once placed on the cutting board,
-        // the mushroom can be torn using Space.
+        // The mouse and Space use the same stretch animation.
         if (!isTorn)
         {
             HandleTearing();
+            if (isTorn) return;
             UpdateSprite();
             UpdateStretch();
             return;
@@ -179,7 +176,7 @@ public class MushroomTear : MonoBehaviour
 
         Vector3 mouse = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (ShopMotion.WorldPress &&
             mushroomCollider.OverlapPoint(mouse))
         {
             isDraggingIngredient = true;
@@ -196,6 +193,7 @@ public class MushroomTear : MonoBehaviour
             target.z = originalPosition.z;
 
             transform.position = target;
+            ingredientManager?.DiscardBin?.GuideDrop(processingArea, transform.position);
         }
 
         if (isDraggingIngredient &&
@@ -210,7 +208,7 @@ public class MushroomTear : MonoBehaviour
 
             if (insideBoard &&
                 ingredientManager != null &&
-                ingredientManager.TrySelectIngredient(name))
+                ingredientManager.TrySelectIngredient(name, spriteRenderer))
             {
                 isSelected = true;
 
@@ -233,8 +231,7 @@ public class MushroomTear : MonoBehaviour
             }
             else
             {
-                transform.position =
-                    originalPosition;
+                ShopMotion.Settle(transform, originalPosition);
             }
         }
     }
@@ -245,17 +242,19 @@ public class MushroomTear : MonoBehaviour
 
     void HandleTearing()
     {
-        if (Keyboard.current != null &&
-            Keyboard.current.spaceKey.wasPressedThisFrame)
+        bool click = ShopMotion.WorldPress &&
+            mushroomCollider.OverlapPoint(GetMouseWorldPosition());
+        bool key = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        if (click || key)
         {
-            tearProgress = Mathf.Min(
-                tearProgress + progressPerPress,
-                100f
-            );
-
+            ingredientManager?.DiscardBin?.ReleasePreview(gameObject);
+            pullSide = click ? Mathf.Clamp((GetMouseWorldPosition().x - spriteRenderer.bounds.center.x) /
+                Mathf.Max(.12f, spriteRenderer.bounds.extents.x), -1, 1) : 0;
+            tearEffort = Mathf.Min(tearEffort + progressPerPress, 100f);
+            tearProgress = tearEffort;
             lastPressTime = Time.time;
 
-            if (tearProgress >= 100f)
+            if (tearEffort >= 100f)
             {
                 if (leftHalf == null ||
                     rightHalf == null)
@@ -271,9 +270,13 @@ public class MushroomTear : MonoBehaviour
 
                 tearProgress = 100f;
 
+                // Keep the current bend and stretch when switching to the two pieces.
                 CreateHalves();
 
                 isTorn = true;
+                ShopJuice.Material(spriteRenderer, transform.position, new Color32(204,175,221,255), .8f);
+                NarrativeManager.IngredientProcessed();
+                ShopActionAudio.PlayIngredient(ShopActionAudio.Cue.MushroomTorn, variety);
 
                 Debug.Log(
                     name + ": mushroom torn! 1/1"
@@ -281,10 +284,10 @@ public class MushroomTear : MonoBehaviour
 
                 return;
             }
+            ShopActionAudio.PlayIngredient(ShopActionAudio.Cue.MushroomPull, variety);
         }
 
-        // Restore the mushroom when
-        // the player stops pressing Space.
+        // The stalk springs back between pulls while the tear retains its progress.
         if (Time.time - lastPressTime > recoveryDelay)
         {
             float recoverySpeed = Mathf.Lerp(
@@ -294,7 +297,7 @@ public class MushroomTear : MonoBehaviour
             );
 
             tearProgress = Mathf.Max(
-                0f,
+                tearEffort * .34f,
                 tearProgress -
                 recoverySpeed * Time.deltaTime
             );
@@ -307,76 +310,11 @@ public class MushroomTear : MonoBehaviour
 
     void UpdateSprite()
     {
-        if (spriteRenderer == null ||
-            tearSprites == null ||
-            tearSprites.Length < 5)
-        {
-            return;
-        }
-
-        if (isTorn)
-        {
-            transitionRenderer.enabled = false;
-            return;
-        }
-
-        if (tearProgress >= 20f &&
-            tearProgress < 60f)
-        {
-            spriteRenderer.sprite =
-                tearSprites[1];
-
-            transitionRenderer.sprite =
-                tearSprites[2];
-
-            transitionRenderer.enabled = true;
-
-            float targetAlpha =
-                Mathf.InverseLerp(
-                    25f,
-                    45f,
-                    tearProgress
-                );
-
-            float factor =
-                1f - Mathf.Exp(
-                    -transitionSpeed *
-                    Time.deltaTime
-                );
-
-            transitionAlpha = Mathf.Lerp(
-                transitionAlpha,
-                targetAlpha,
-                factor
-            );
-
-            Color color =
-                spriteRenderer.color;
-
-            color.a = transitionAlpha;
-
-            transitionRenderer.color =
-                color;
-
-            return;
-        }
-
-        transitionRenderer.enabled = false;
-
-        if (tearProgress < 20f)
-        {
-            spriteRenderer.sprite =
-                tearSprites[0];
-
-            transitionAlpha = 0f;
-        }
-        else
-        {
-            spriteRenderer.sprite =
-                tearSprites[3];
-
-            transitionAlpha = 1f;
-        }
+        if (isTorn || tearEffort <= 0 || tearSprites == null || tearSprites.Length < 2) return;
+        // Recovery flexes the stalk but cannot close a cut. Draw exactly one frame.
+        int index = Mathf.Clamp(Mathf.CeilToInt(tearEffort * (tearSprites.Length - 1) / 100f),
+            1, tearSprites.Length - 1);
+        spriteRenderer.sprite = tearSprites[index];
     }
 
     // ======================================
@@ -413,12 +351,10 @@ public class MushroomTear : MonoBehaviour
                 Time.deltaTime
             );
 
-        transform.localScale =
-            Vector3.Lerp(
-                transform.localScale,
-                targetScale,
-                factor
-            );
+        transform.localScale = Vector3.Lerp(transform.localScale, targetScale, factor);
+        float bend = (Time.time - lastPressTime) < .17f ? pullSide * (4 + progress * 7) : 0;
+        pullBend = Mathf.Lerp(pullBend, bend, factor);
+        transform.localRotation = Quaternion.Euler(0, 0, pullBend);
     }
 
     // ======================================
@@ -433,6 +369,7 @@ public class MushroomTear : MonoBehaviour
                 Time.deltaTime
             );
 
+        transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.identity, factor);
         transform.localScale =
             Vector3.Lerp(
                 transform.localScale,
@@ -456,7 +393,6 @@ public class MushroomTear : MonoBehaviour
 
     void CreateHalves()
     {
-        transitionRenderer.enabled = false;
         spriteRenderer.enabled = false;
 
         // Whole mushroom is no longer clickable.
@@ -465,39 +401,25 @@ public class MushroomTear : MonoBehaviour
 
         halves.Clear();
 
-        CreateHalf(
-            "Mushroom_Left",
-            leftHalf,
-            -halfDistance
-        );
-
-        CreateHalf(
-            "Mushroom_Right",
-            rightHalf,
-            halfDistance
-        );
+        CreateHalf("Mushroom_Left", leftHalf, -1);
+        CreateHalf("Mushroom_Right", rightHalf, 1);
     }
 
-    void CreateHalf(
-        string objectName,
-        Sprite sprite,
-        float offsetX
-    )
+    void CreateHalf(string objectName, Sprite sprite, int side)
     {
-        GameObject half =
-            new GameObject(objectName);
+        GameObject half = new GameObject(objectName);
+        half.transform.SetParent(transform, false);
 
-        half.transform.SetParent(
-            transform,
-            false
-        );
-
-        half.transform.localPosition =
-            new Vector3(
-                offsetX,
-                0f,
-                0f
-            );
+        // Dreamcap halves are slices of the same 468x320 drawing as the last tear frame.
+        // Preserve each slice's actual pivot, including the slight asymmetric cut.
+        Sprite last = tearSprites[tearSprites.Length - 1];
+        Vector2 at = new Vector2(side * halfDistance, 0);
+        if (last && leftHalf.texture == rightHalf.texture)
+            at = (sprite.rect.position + sprite.pivot - last.pivot) / sprite.pixelsPerUnit;
+        else if (last)
+            at.x = side * (last.bounds.extents.x - sprite.bounds.extents.x);
+        cutPositions[halves.Count] = at;
+        half.transform.localPosition = at;
 
         half.transform.localRotation =
             Quaternion.identity;
@@ -539,43 +461,40 @@ public class MushroomTear : MonoBehaviour
         Vector3 mouse =
             GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (ShopMotion.WorldPress)
         {
             if (IsMouseOverHalf(mouse))
             {
                 isDraggingHalves = true;
 
-                halvesDragOffset =
-                    halves[0].position - mouse;
+                // Track the grabbed point as the stretched parent relaxes under the cursor.
+                localGrip = transform.InverseTransformPoint(mouse);
             }
         }
 
         if (isDraggingHalves &&
             Mouse.current.leftButton.isPressed)
         {
-            Vector3 target =
-                mouse + halvesDragOffset;
+            if (cauldronCollider && cauldronCollider.OverlapPoint(mouse))
+                ingredientManager?.ShowCauldronDropTarget();
+            Vector3 movement = mouse - transform.TransformPoint(localGrip);
 
-            Vector3 movement =
-                target - halves[0].position;
-
+            Vector3 delta = transform.InverseTransformVector(movement);
+            localGrip += delta;
             foreach (Transform half in halves)
-            {
-                if (half != null)
-                {
-                    half.position += movement;
-                }
-            }
+                half.localPosition += delta;
         }
 
         if (isDraggingHalves &&
             Mouse.current.leftButton.wasReleasedThisFrame)
         {
             isDraggingHalves = false;
+            if (ingredientManager != null && ingredientManager.TryDropInBin(gameObject, mouse))
+                return;
 
             if (cauldronCollider.OverlapPoint(mouse))
             {
-                AddToCauldron();
+                AddToCauldron(mouse);
             }
             else
             {
@@ -612,29 +531,15 @@ public class MushroomTear : MonoBehaviour
             return;
         }
 
-        Vector3 center =
-            processingArea.bounds.center;
-
-        halves[0].localPosition =
-            new Vector3(
-                -halfDistance,
-                0f,
-                0f
-            );
-
-        halves[1].localPosition =
-            new Vector3(
-                halfDistance,
-                0f,
-                0f
-            );
+        for (int i = 0; i < halves.Count; i++)
+            halves[i].localPosition = cutPositions[i];
     }
 
     // ======================================
     // ADD MUSHROOM TO CAULDRON
     // ======================================
 
-    void AddToCauldron()
+    void AddToCauldron(Vector3 dropPoint)
     {
         if (isAddedToCauldron)
             return;
@@ -646,7 +551,7 @@ public class MushroomTear : MonoBehaviour
         if (ingredientManager != null)
         {
             ingredientManager.AddIngredientToCauldron(
-                gameObject.name
+                gameObject.name, dropPoint
             );
         }
 

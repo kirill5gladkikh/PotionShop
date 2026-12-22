@@ -1,0 +1,293 @@
+fileFormatVersion: 2
+guid: c1a3eb8b93944190825cea7735c9fa16
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6517624512427112601
+    second: Berry_01
+  - first:
+      213: 6517624512427112602
+    second: Berry_02
+  - first:
+      213: 6517624512427112603
+    second: Berry_03
+  - first:
+      213: 6517624512427112604
+    second: Berry_04
+  - first:
+      213: 6517624512427112605
+    second: Berry_05
+  - first:
+      213: 6517624512427112606
+    second: Berry_06
+  - first:
+      213: 6517624512427112607
+    second: Berry_07
+  - first:
+      213: 6517624512427112608
+    second: Berry_08
+  - first:
+      213: 6517624512427112609
+    second: Berry_09
+  - first:
+      213: 6517624512427112610
+    second: Berry_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+  maxTextureSize: 4096
+  nPOTScale: 0
+  spriteMode: 2
+  spriteMeshType: 0
+  spriteExtrude: 1
+  spritePixelsToUnits: 300
+  spritePivot: {x: 0.5, y: 0.5}
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    textureFormat: -1
+    textureCompression: 0
+    overridden: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Berry_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 362
+        width: 434
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5460829493087558, y: 0.4889502762430939}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f5a0d61a9444c17a00014f065a31042
+      internalID: 6517624512427112601
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_02
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 362
+        width: 434
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5046082949308756, y: 0.4889502762430939}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12ea9d9b671141298586b13a54708e00
+      internalID: 6517624512427112602
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_03
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 362
+        width: 435
+        height: 362
+      alignment: 9
+      pivot: {x: 0.4827586206896552, y: 0.4889502762430939}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1d00ea7da6749a9bbf20be6f6800559
+      internalID: 6517624512427112603
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_04
+      rect:
+        serializedVersion: 2
+        x: 1303
+        y: 362
+        width: 434
+        height: 362
+      alignment: 9
+      pivot: {x: 0.47465437788018433, y: 0.4889502762430939}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b77a1e3d6ce40898777dee50528cc47
+      internalID: 6517624512427112604
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_05
+      rect:
+        serializedVersion: 2
+        x: 1737
+        y: 362
+        width: 435
+        height: 362
+      alignment: 9
+      pivot: {x: 0.43448275862068964, y: 0.4889502762430939}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8c7e521156444ea8376c1680bd7cbad
+      internalID: 6517624512427112605
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_06
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 434
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5414746543778802, y: 0.5359116022099447}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd917ac0832b4b8d8082546640a2d35e
+      internalID: 6517624512427112606
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_07
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 0
+        width: 434
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5359116022099447}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0bf674478594ae8ad53ec2b7b64e18f
+      internalID: 6517624512427112607
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_08
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 0
+        width: 435
+        height: 362
+      alignment: 9
+      pivot: {x: 0.4804597701149425, y: 0.5359116022099447}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 860b7fc2570b403f86d62071d3a1def4
+      internalID: 6517624512427112608
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_09
+      rect:
+        serializedVersion: 2
+        x: 1303
+        y: 0
+        width: 434
+        height: 362
+      alignment: 9
+      pivot: {x: 0.46543778801843316, y: 0.5359116022099447}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f45bdf8a0276486ab7a87ea68a6cec2b
+      internalID: 6517624512427112609
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Berry_10
+      rect:
+        serializedVersion: 2
+        x: 1737
+        y: 0
+        width: 435
+        height: 362
+      alignment: 9
+      pivot: {x: 0.42528735632183906, y: 0.5359116022099447}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f36e7e5dc24544129d1cf8c488893070
+      internalID: 6517624512427112610
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    spriteID: 74536fbfcf7740169eb97cf6cd4298ab
+    internalID: 0
+    nameFileIdTable:
+      Berry_01: 6517624512427112601
+      Berry_02: 6517624512427112602
+      Berry_03: 6517624512427112603
+      Berry_04: 6517624512427112604
+      Berry_05: 6517624512427112605
+      Berry_06: 6517624512427112606
+      Berry_07: 6517624512427112607
+      Berry_08: 6517624512427112608
+      Berry_09: 6517624512427112609
+      Berry_10: 6517624512427112610
+

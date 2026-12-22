@@ -9,24 +9,23 @@ public class GrindIngredient : MonoBehaviour
     [Header("Grinding")]
     public float requiredMovement = 8f;
     public float movementThreshold = 1f;
+    [SerializeField] private HerbGrindingVisual herbVisual;
 
     [Header("Ingredients")]
     public IngredientManager ingredientManager;
 
     [Header("Cauldron")]
     public Collider2D cauldronCollider;
-    public SpriteRenderer potionLiquid;
+    [SerializeField] private CauldronVisuals cauldronVisuals;
 
     [Header("Stirring")]
     public Transform stirringSpoon;
-    public float requiredRotations = 2f;
+    public float requiredRotations = 3f;
+    [Min(.1f)] public float minimumStirSeconds = 3.25f;
     public AudioSource stirringAudio;
 
-    [Header("Bubbles")]
-    public float bubbleInterval = 0.12f;
-    public float bubbleLifetime = 0.7f;
-
     private float grindProgress;
+    private bool dustRaised;
     private Vector2 lastMousePosition;
     private bool isGrinding;
     private bool isFinished;
@@ -35,17 +34,23 @@ public class GrindIngredient : MonoBehaviour
 
     private bool isStirring;
     private bool potionReady;
-    private float totalRotation;
-    private float lastAngle;
-    private float bubbleTimer;
-    private Vector2 lastStirMousePosition;
+    private float totalRotation, activeStirTime;
+    private Vector2 lastStirPosition;
+    private Vector2 spoonPosition;
+    private float lastStroke = float.NegativeInfinity;
+    private float spoonHintStarted = -1f;
 
     private SpriteRenderer spoonRenderer;
+    private Quaternion spoonRest;
+    private Vector3 spoonContact;
+    private Vector3 spoonHandle;
+    private Vector3 gripOffset;
     private SpriteRenderer spriteRenderer;
     private Vector3 originalScale;
     private DragIngredient drag;
     private Camera mainCamera;
     private AudioSource grindingAudio;
+    private float grindVolume, stirVolume, grindTarget, stirTarget;
 
     private List<GameObject> herbPieces =
         new List<GameObject>();
@@ -55,14 +60,17 @@ public class GrindIngredient : MonoBehaviour
 
     private Vector3 transferOffset;
 
-    private Color startingLiquidColor =
-        new Color(0.25f, 0.65f, 0.35f);
-
-    private Color finishedLiquidColor =
-        new Color(0.65f, 0.95f, 0.45f);
-
     public bool IsFinished => isFinished;
     public bool IsPotionReady => potionReady;
+    internal bool IngredientOnly { get; set; }
+
+    internal void Configure(IngredientData data)
+    {
+        requiredMovement = data.actions;
+        variety = data;
+    }
+
+    private IngredientData variety;
 
     void Start()
     {
@@ -75,25 +83,76 @@ public class GrindIngredient : MonoBehaviour
         grindingAudio.playOnAwake = false;
         grindingAudio.loop = true;
         grindingAudio.spatialBlend = 0f;
+        if (variety && variety.processingSound)
+        {
+            grindingAudio.clip = variety.processingSound;
+            grindingAudio.volume = variety.soundVolume;
+            grindingAudio.pitch = variety.soundPitch * Random.Range(.96f, 1.04f);
+        }
 
-        if (stirringAudio != null)
+        if (!IngredientOnly && stirringAudio != null)
         {
             stirringAudio.playOnAwake = false;
             stirringAudio.loop = true;
             stirringAudio.spatialBlend = 0f;
         }
 
-        if (stirringSpoon != null)
+        grindVolume = grindingAudio.volume;
+        if (stirringAudio) stirVolume = stirringAudio.volume;
+
+        if (!IngredientOnly && stirringSpoon != null)
         {
             spoonRenderer =
                 stirringSpoon.GetComponent<SpriteRenderer>();
+            if (spoonRenderer != null && spoonRenderer.sprite != null)
+            {
+                var artwork = Resources.Load<Sprite>("Followup/StirringSpoon");
+                if (artwork) spoonRenderer.sprite = artwork;
+                var bounds = spoonRenderer.sprite.bounds;
+                stirringSpoon.localScale = Vector3.one * (2.58f / bounds.size.x);
+                spoonRest = stirringSpoon.localRotation;
+                spoonContact = bounds.center + Vector3.right * (bounds.size.x * .35f);
+                spoonHandle = bounds.center - Vector3.right * (bounds.size.x * .39f);
+                if (cauldronVisuals)
+                    spoonRenderer.sharedMaterial = cauldronVisuals.GetComponent<SpriteRenderer>().sharedMaterial;
+            }
 
             HideSpoon();
         }
     }
 
+    private void OnDisable()
+    {
+        StopGrindingSound();
+        StopStirringSound();
+        if (!IngredientOnly && stirringAudio) stirringAudio.Stop();
+        isGrinding = false;
+        isStirring = false;
+    }
+
     void Update()
     {
+        if (StreetFade.ChangingRoom ||
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "BrewingStation")
+        {
+            OnDisable();
+            return;
+        }
+
+        FadeLoop(grindingAudio, grindTarget);
+        if (!IngredientOnly) FadeLoop(stirringAudio, stirTarget);
+        if (RecipeJournal.BlocksBrewingInput)
+        {
+            StopGrindingSound();
+            StopStirringSound();
+            if (!IngredientOnly)
+            {
+                isStirring = false;
+                lastStirPosition = Vector2.zero;
+                HideSpoon();
+            }
+            return;
+        }
         if (Mouse.current == null || mainCamera == null)
         {
             StopGrindingSound();
@@ -107,7 +166,8 @@ public class GrindIngredient : MonoBehaviour
         if (ingredientManager != null &&
             ingredientManager.IsReadyToStir())
         {
-            HandleStirring();
+            StopGrindingSound();
+            if (!IngredientOnly) HandleStirring();
             return;
         }
 
@@ -123,6 +183,7 @@ public class GrindIngredient : MonoBehaviour
 
         if (isFinished)
         {
+            StopGrindingSound();
             HandleTransfer();
             return;
         }
@@ -148,9 +209,9 @@ public class GrindIngredient : MonoBehaviour
         bool insideMortar =
             drag.mortarCollider.OverlapPoint(worldPosition);
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (ShopMotion.WorldPress)
         {
-            isGrinding = insideMortar;
+            isGrinding = insideMortar && ingredientManager.IsNearest(name, worldPosition);
             lastMousePosition = screenPosition;
         }
 
@@ -164,41 +225,49 @@ public class GrindIngredient : MonoBehaviour
                 lastMousePosition
             );
 
-            if (insideMortar && movement > movementThreshold)
+            // Use a common reference height, including for fine movements on small displays.
+            movement *= 1080f / Mathf.Max(1, Screen.height);
+            if (insideMortar && movement > movementThreshold * .2f)
             {
-                grindProgress += movement * 0.01f;
+                grindProgress += Mathf.Min(movement, 95f) * 0.01f;
 
                 float progress = Mathf.Clamp01(
                     grindProgress / requiredMovement
                 );
 
-                transform.localScale = Vector3.Lerp(
-                    originalScale,
-                    originalScale * 0.4f,
-                    progress
-                );
-
-                spriteRenderer.color = Color.Lerp(
-                    new Color(0.44f, 0.65f, 0.35f),
-                    new Color(0.15f, 0.35f, 0.12f),
-                    progress
-                );
-
-                if (!grindingAudio.isPlaying &&
-                    grindingAudio.clip != null)
+                if (!dustRaised && progress > .52f)
                 {
-                    grindingAudio.UnPause();
-
-                    if (!grindingAudio.isPlaying)
-                        grindingAudio.Play();
+                    dustRaised = true;
+                    ShopJuice.PlantDust(spriteRenderer, transform.position);
                 }
+                if (herbVisual != null && herbVisual.HasStages)
+                    herbVisual.SetProgress(progress);
+                else
+                {
+                    transform.localScale = Vector3.Lerp(originalScale, originalScale * 0.4f, progress);
+                    spriteRenderer.color = Color.Lerp(
+                        new Color(0.44f, 0.65f, 0.35f), new Color(0.15f, 0.35f, 0.12f), progress);
+                }
+
+                grindTarget = grindVolume * Mathf.Lerp(.44f, 1f, Mathf.Clamp01(movement * .13f));
+                StartLoop(grindingAudio);
 
                 if (progress >= 1f)
                 {
                     isFinished = true;
+                    NarrativeManager.IngredientProcessed();
                     StopGrindingSound();
+                    ShopActionAudio.Play(ShopActionAudio.Cue.HerbGround);
 
-                    CreateHerbPieces();
+                    if (herbVisual != null && herbVisual.HasStages)
+                    {
+                        GameObject paste = herbVisual.CreatePaste();
+                        paste.transform.SetParent(transform, true);
+                        herbPieces.Add(paste);
+                        pieceStartPositions.Add(paste.transform.position);
+                    }
+                    else
+                        CreateHerbPieces();
                     spriteRenderer.enabled = false;
 
                     Debug.Log("Herb fully ground!");
@@ -224,7 +293,7 @@ public class GrindIngredient : MonoBehaviour
 
         Vector3 mousePosition = GetMouseWorldPosition();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (ShopMotion.WorldPress)
         {
             if (IsMouseOverPieces(mousePosition))
             {
@@ -239,6 +308,8 @@ public class GrindIngredient : MonoBehaviour
         if (isTransferring &&
             Mouse.current.leftButton.isPressed)
         {
+            if (cauldronCollider && cauldronCollider.OverlapPoint(mousePosition))
+                ingredientManager?.ShowCauldronDropTarget();
             Vector3 target =
                 mousePosition + transferOffset;
 
@@ -256,11 +327,13 @@ public class GrindIngredient : MonoBehaviour
             Mouse.current.leftButton.wasReleasedThisFrame)
         {
             isTransferring = false;
+            if (ingredientManager != null && ingredientManager.TryDropInBin(gameObject, mousePosition))
+                return;
 
             if (cauldronCollider != null &&
                 cauldronCollider.OverlapPoint(mousePosition))
             {
-                AddToCauldron();
+                AddToCauldron(mousePosition);
             }
             else
             {
@@ -269,7 +342,7 @@ public class GrindIngredient : MonoBehaviour
         }
     }
 
-    void AddToCauldron()
+    void AddToCauldron(Vector3 dropPoint)
     {
         isAddedToCauldron = true;
 
@@ -286,7 +359,7 @@ public class GrindIngredient : MonoBehaviour
         if (ingredientManager != null)
         {
             ingredientManager.AddIngredientToCauldron(
-                gameObject.name
+                gameObject.name, dropPoint
             );
         }
 
@@ -296,7 +369,7 @@ public class GrindIngredient : MonoBehaviour
     void HandleStirring()
     {
         if (potionReady ||
-            cauldronCollider == null ||
+            cauldronVisuals == null ||
             stirringSpoon == null)
         {
             HideSpoon();
@@ -304,103 +377,54 @@ public class GrindIngredient : MonoBehaviour
             return;
         }
 
-        Vector3 mousePosition = GetMouseWorldPosition();
-
-        Vector2 screenPosition =
-            Mouse.current.position.ReadValue();
-
-        bool insideCauldron =
-            cauldronCollider.OverlapPoint(mousePosition);
-
-        Vector2 center = cauldronCollider.bounds.center;
-        Vector2 direction = (Vector2)mousePosition - center;
-
-        float angle = Mathf.Atan2(
-            direction.y,
-            direction.x
-        ) * Mathf.Rad2Deg;
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        Vector3 mouse = GetMouseWorldPosition();
+        Vector2 pointer = cauldronVisuals.SurfaceCoordinates(mouse);
+        Vector3 grip = stirringSpoon.TransformPoint(spoonHandle);
+        bool nearGrip = spoonRenderer && spoonRenderer.enabled &&
+            Vector2.Distance(mouse, grip) <= .55f;
+        if (!isStirring && ShopMotion.WorldPress && (pointer.sqrMagnitude <= 1.25f || nearGrip))
         {
-            isStirring = insideCauldron;
-            lastAngle = angle;
-            lastStirMousePosition = screenPosition;
+            isStirring = true;
+            gripOffset = nearGrip && pointer.sqrMagnitude > 1f
+                ? cauldronVisuals.SurfacePosition(spoonPosition) - mouse : Vector3.zero;
+            lastStirPosition = Vector2.zero;
+            lastStroke = Time.time;
         }
+        if (!Mouse.current.leftButton.isPressed) isStirring = false;
 
-        if (Mouse.current.leftButton.wasReleasedThisFrame)
-            isStirring = false;
-
-        bool active =
-            isStirring &&
-            Mouse.current.leftButton.isPressed &&
-            insideCauldron;
-
-        if (!active)
+        if (spoonHintStarted < 0f) spoonHintStarted = Time.time;
+        if (!isStirring)
         {
-            HideSpoon();
             StopStirringSound();
-            lastAngle = angle;
-            lastStirMousePosition = screenPosition;
+            float lift = .12f * Mathf.Sin(Mathf.Clamp01((Time.time - spoonHintStarted) * 2f) * Mathf.PI);
+            PlaceSpoon(new Vector2(.41f, .21f + lift));
             return;
         }
 
-        if (spoonRenderer != null)
-            spoonRenderer.enabled = true;
-
-        stirringSpoon.position = new Vector3(
-            mousePosition.x,
-            mousePosition.y,
-            stirringSpoon.position.z
-        );
-
-        float movement = Vector2.Distance(
-            screenPosition,
-            lastStirMousePosition
-        );
-
-        float angleDifference =
-            Mathf.DeltaAngle(lastAngle, angle);
-
-        bool moving =
-            movement > movementThreshold &&
-            direction.magnitude > 0.15f &&
-            Mathf.Abs(angleDifference) < 45f;
-
+        // Keep the end in the liquid if a stroke overshoots the painted rim.
+        Vector2 position = cauldronVisuals.SurfaceCoordinates(mouse + gripOffset);
+        PlaceSpoon(Vector2.ClampMagnitude(position, .69f));
+        bool usable = position.sqrMagnitude > .018f && position.sqrMagnitude < 2.25f;
+        float turn = usable && lastStirPosition != Vector2.zero
+            ? Vector2.SignedAngle(lastStirPosition, position) : 0f;
+        lastStirPosition = usable ? position : Vector2.zero;
+        bool moving = Mathf.Abs(turn) > .005f && Mathf.Abs(turn) < 110f;
+        float degrees = 360f * Mathf.Max(.1f, requiredRotations);
         if (moving)
         {
-            totalRotation += Mathf.Abs(angleDifference);
-
+            // Pointer samples may be less frequent than frames. Count the arc and
+            // motion time independently, excluding pauses between strokes.
+            float elapsed = Time.time - lastStroke;
+            activeStirTime += elapsed <= .08f ? elapsed : Mathf.Min(.08f, Time.deltaTime);
+            totalRotation += Mathf.Abs(turn);
+            lastStroke = Time.time;
             PlayStirringSound();
-
-            bubbleTimer += Time.deltaTime;
-
-            if (bubbleTimer >= bubbleInterval)
-            {
-                CreateBubble();
-                bubbleTimer = 0f;
-            }
         }
-        else
-        {
-            StopStirringSound();
-        }
+        else if (Time.time - lastStroke > .12f) StopStirringSound();
 
-        lastAngle = angle;
-        lastStirMousePosition = screenPosition;
-
-        float progress = Mathf.Clamp01(
-            totalRotation /
-            (360f * Mathf.Max(0.1f, requiredRotations))
-        );
-
-        if (potionLiquid != null)
-        {
-            potionLiquid.color = Color.Lerp(
-                startingLiquidColor,
-                finishedLiquidColor,
-                progress
-            );
-        }
+        float progress = Mathf.Clamp01(Mathf.Min(totalRotation / degrees, activeStirTime / Mathf.Max(.1f, minimumStirSeconds)));
+        cauldronVisuals.ReportStir(progress, moving, cauldronVisuals.SurfacePosition(spoonPosition),
+            turn / Mathf.Max(Time.deltaTime, .001f));
 
         if (progress >= 1f)
         {
@@ -410,52 +434,23 @@ public class GrindIngredient : MonoBehaviour
             StopStirringSound();
             HideSpoon();
 
+            ShopActionAudio.Play(ShopActionAudio.Cue.StirComplete);
             Debug.Log("Potion is ready!");
         }
     }
 
-    void CreateBubble()
+    private void PlaceSpoon(Vector2 desired)
     {
-        if (potionLiquid == null ||
-            potionLiquid.sprite == null)
-            return;
-
-        GameObject bubble =
-            new GameObject("PotionBubble");
-
-        SpriteRenderer bubbleRenderer =
-            bubble.AddComponent<SpriteRenderer>();
-
-        bubbleRenderer.sprite = potionLiquid.sprite;
-
-        bubbleRenderer.color =
-            new Color(0.8f, 1f, 0.9f, 0.55f);
-
-        bubbleRenderer.sortingLayerID =
-            potionLiquid.sortingLayerID;
-
-        bubbleRenderer.sortingOrder =
-            potionLiquid.sortingOrder + 1;
-
-        Vector2 offset =
-            Random.insideUnitCircle * 0.65f;
-
-        Bounds liquidBounds = potionLiquid.bounds;
-
-        bubble.transform.position = new Vector3(
-            liquidBounds.center.x +
-                offset.x * liquidBounds.extents.x,
-            liquidBounds.center.y +
-                offset.y * liquidBounds.extents.y,
-            potionLiquid.transform.position.z - 0.1f
-        );
-
-        float size = Random.Range(0.08f, 0.20f);
-
-        bubble.transform.localScale =
-            new Vector3(size, size, 1f);
-
-        Destroy(bubble, bubbleLifetime);
+        if (!spoonRenderer) return;
+        float follow = !spoonRenderer.enabled ? 1 : 1 - Mathf.Exp(-(isStirring ? 30f : 9f) * Time.deltaTime);
+        spoonPosition = Vector2.Lerp(spoonPosition, desired, follow);
+        stirringSpoon.localRotation = spoonRest * Quaternion.Euler(0, 0, -9f * spoonPosition.x + 5f * spoonPosition.y);
+        PotionLiquidColor.Apply(spoonRenderer, ingredientManager.MixedPigment, 0f);
+        PotionLiquidColor.SetMotion(spoonRenderer, new Vector4(Time.time * 3.8f, isStirring ? 1 : .35f, 0, 3));
+        spoonRenderer.enabled = true;
+        Vector3 origin = cauldronVisuals.SurfacePosition(spoonPosition) - stirringSpoon.TransformVector(spoonContact);
+        origin.z = stirringSpoon.position.z;
+        stirringSpoon.position = origin;
     }
 
     void CreateHerbPieces()
@@ -494,6 +489,7 @@ public class GrindIngredient : MonoBehaviour
 
             piece.transform.localScale =
                 new Vector3(size, size, 1);
+            piece.transform.SetParent(transform, true);
 
             herbPieces.Add(piece);
             pieceStartPositions.Add(piece.transform.position);
@@ -507,10 +503,8 @@ public class GrindIngredient : MonoBehaviour
             if (piece == null)
                 continue;
 
-            if (Vector2.Distance(
-                mousePosition,
-                piece.transform.position
-            ) < 0.35f)
+            if (piece.TryGetComponent<SpriteRenderer>(out var part) &&
+                part.bounds.Contains(new Vector3(mousePosition.x, mousePosition.y, part.bounds.center.z)))
                 return true;
         }
 
@@ -545,35 +539,31 @@ public class GrindIngredient : MonoBehaviour
 
     void PlayStirringSound()
     {
-        if (stirringAudio == null ||
-            stirringAudio.clip == null)
-            return;
-
-        if (!stirringAudio.isPlaying)
-        {
-            stirringAudio.UnPause();
-
-            if (!stirringAudio.isPlaying)
-                stirringAudio.Play();
-        }
+        if (IngredientOnly) return;
+        stirTarget = stirVolume;
+        StartLoop(stirringAudio);
     }
 
-    void StopStirringSound()
-    {
-        if (stirringAudio != null &&
-            stirringAudio.isPlaying)
-        {
-            stirringAudio.Pause();
-        }
-    }
+    void StopStirringSound() => stirTarget = 0;
 
     void StopGrindingSound()
     {
-        if (grindingAudio != null &&
-            grindingAudio.isPlaying)
-        {
-            grindingAudio.Pause();
-        }
+        grindTarget = 0;
+        if (grindingAudio && grindingAudio.isPlaying) grindingAudio.Stop();
+    }
+
+    private static void StartLoop(AudioSource audio)
+    {
+        if (!audio || !audio.clip || audio.isPlaying) return;
+        audio.volume = 0;
+        audio.Play();
+    }
+
+    private static void FadeLoop(AudioSource audio, float target)
+    {
+        if (!audio || !audio.isPlaying) return;
+        audio.volume = Mathf.MoveTowards(audio.volume, target, Time.unscaledDeltaTime * 5);
+        if (target <= 0 && audio.volume <= 0) audio.Stop();
     }
 
     void HideSpoon()

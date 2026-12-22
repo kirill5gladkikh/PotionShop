@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Wildmint
+  m_EditorClassIdentifier: 
+  id: Wildmint
+  englishName: "Wildmint"
+  russianName: "Дикая мята"
+  englishDescription: "Round, crinkled leaves growing from a purple stem."
+  russianDescription: "Круглые мятые листочки на фиолетовом стебле."
+  category: 4
+  rarity: 1
+  icon: {fileID: 4161358312651511194, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  whole: {fileID: 4161358312651511194, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  residue: {fileID: 21300000, guid: 117dcd8e1fba453eacd6e6ccc3d907e5, type: 3}
+  processed:
+  - {fileID: 4161358312651511194, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  - {fileID: 4365892703760575368, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  - {fileID: 16477205263092785, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  controlPoints: []
+  properties:
+  - effect: 1
+    strength: 5
+  - effect: 4
+    strength: 3
+  pigment: {r: 0.26275, g: 0.58824, b: 0.41176, a: 1}
+  actions: 6
+  animationSeconds: 0.084
+  processingSound: {fileID: 8300000, guid: 0774474185243784f8a58277dad1f696, type: 3}
+  soundVolume: 0.44
+  soundPitch: 1.045
+  price: 4
+  salesRequired: 1
+  discoveriesRequired: 0
+  upgradeRequired: 0

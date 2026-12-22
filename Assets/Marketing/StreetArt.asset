@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d29bc97c045d3974abb7fbfdc28e0798, type: 3}
+  m_Name: StreetArt
+  m_EditorClassIdentifier: Assembly-CSharp::StreetArt
+  lane: {fileID: 21300000, guid: 8de109eaf18942e8b90aaa79b99a97d4, type: 3}
+  eastLane: {fileID: 21300000, guid: 0bd984eca1654c7289e51693d8fa7aa8, type: 3}
+  workbench: {fileID: 21300000, guid: 1b55b0bf9f354a76be45d7ab87f28694, type: 3}
+  snowbank: {fileID: 21300000, guid: cc37d81ff17d491da617bcbb8adffce3, type: 3}
+  door: {fileID: 21300000, guid: 8ce8e21b54f55ee2991864f1768e5a13, type: 3}
+  noticeboard: {fileID: 21300000, guid: 5bac11e3350e5cc796d50d8427ee85d7, type: 3}
+  flyer: {fileID: 21300000, guid: 393422bba98957989f927bf8733cbd35, type: 3}
+  reverse: {fileID: 21300000, guid: a9ef9532c9cc592b8215ec5bf935d24e, type: 3}
+  brush: {fileID: 1675978030877338913, guid: 6802f4ed3ea8549195a9d039f6ba11d9, type: 3}
+  paste: {fileID: 4278932362109038912, guid: 6802f4ed3ea8549195a9d039f6ba11d9, type: 3}
+  seeds: {fileID: 21300000, guid: 94898d3b18ec4a189bef5392f26db805, type: 3}
+  scatter: {fileID: 21300000, guid: 38d4fd469cc349849fb13c8ec50ddd85, type: 3}
+  pigeon: {fileID: 21300000, guid: 70cbea6eabca4ab78c60ef6377fe4c2f, type: 3}
+  peck: {fileID: 21300000, guid: bc9ecc57a9204366ad9b7a1c15707708, type: 3}
+  wingsUp: {fileID: 21300000, guid: 53fb345cca9d417db36521fa87239627, type: 3}
+  wingsDown: {fileID: 21300000, guid: 9c70173ff9004f0db2778c6910de707f, type: 3}
+  scroll: {fileID: 21300000, guid: bc91358e86f24d1ba781e60dcb7d8b9c, type: 3}
+  carrier: {fileID: 21300000, guid: c63970d65d1044a1bd95c0fea6697b40, type: 3}
+  lamp: {fileID: 21300000, guid: c15f8d48659e430eb4f15a454653dd91, type: 3}
+  pine: {fileID: 21300000, guid: 8f6c07754c7d4c71b15b7176a2db728f, type: 3}
+  font: {fileID: 11400000, guid: 3edea7b5eaa61be4ca20d30b0154bd48, type: 2}
+  rollFrames:
+  - {fileID: 705080688890792117, guid: cd45d12146915e438909c90ff008f556, type: 3}
+  - {fileID: 4283876899488031114, guid: cd45d12146915e438909c90ff008f556, type: 3}
+  - {fileID: 2748171909297336208, guid: cd45d12146915e438909c90ff008f556, type: 3}
+  - {fileID: 3579095067156121236, guid: cd45d12146915e438909c90ff008f556, type: 3}
+  - {fileID: 3323089285375335454, guid: cd45d12146915e438909c90ff008f556, type: 3}
+  - {fileID: 3015710971818320095, guid: cd45d12146915e438909c90ff008f556, type: 3}
+  - {fileID: 3032372665963569501, guid: cd45d12146915e438909c90ff008f556, type: 3}

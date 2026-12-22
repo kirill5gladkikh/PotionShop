@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Growleaf
+  m_EditorClassIdentifier: 
+  id: Growleaf
+  englishName: "Growleaf"
+  russianName: "Ростолист"
+  englishDescription: "A three-lobed vine leaf with a tightly curled tendril."
+  russianDescription: "Трёхлопастной лист лианы с туго свёрнутым усиком."
+  category: 4
+  rarity: 1
+  icon: {fileID: 2726825082681483836, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  whole: {fileID: 2726825082681483836, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  residue: {fileID: 21300000, guid: 23808c1836dd4f60b4a9d76143db2f2e, type: 3}
+  processed:
+  - {fileID: 2726825082681483836, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  - {fileID: 3297142178044095604, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  - {fileID: 1601688476625209707, guid: 51e99975f7585acda2d856d089a20a59, type: 3}
+  controlPoints: []
+  properties:
+  - effect: 11
+    strength: 5
+  - effect: 12
+    strength: 3
+  pigment: {r: 0.55294, g: 0.77647, b: 0.26667, a: 1}
+  actions: 8
+  animationSeconds: 0.096
+  processingSound: {fileID: 8300000, guid: 0774474185243784f8a58277dad1f696, type: 3}
+  soundVolume: 0.51
+  soundPitch: 1.090
+  price: 10
+  salesRequired: 3
+  discoveriesRequired: 1
+  upgradeRequired: 0

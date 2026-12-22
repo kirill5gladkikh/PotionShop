@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Herb
+  m_EditorClassIdentifier: 
+  id: Herb
+  englishName: "Swiftleaf"
+  russianName: "Скоролист"
+  englishDescription: "A small, springy sprig with bright green leaves."
+  russianDescription: "Упругая веточка с ярко-зелёными листьями."
+  category: 4
+  rarity: 0
+  icon: {fileID: 21300000, guid: 43413ab277e1a264b90d5168a2327576, type: 3}
+  whole: {fileID: 21300000, guid: 43413ab277e1a264b90d5168a2327576, type: 3}
+  residue: {fileID: 21300000, guid: 012031aa8d89c4f43992061bd83f0335, type: 3}
+  processed:
+  - {fileID: 21300000, guid: 43413ab277e1a264b90d5168a2327576, type: 3}
+  - {fileID: 21300000, guid: f4b6bb66b7a16714896e9c4ca170b623, type: 3}
+  - {fileID: 21300000, guid: dd4bb7e203576be4992026cb08154010, type: 3}
+  - {fileID: 21300000, guid: 227f7e18f2e6ce5448025f72cb648ad9, type: 3}
+  - {fileID: 21300000, guid: 9d89457c5f06e054c93ff776c71d6235, type: 3}
+  - {fileID: 21300000, guid: ff4189d8b57df1b409ec54da514865c8, type: 3}
+  controlPoints: []
+  properties:
+  - effect: 14
+    strength: 4
+  - effect: 1
+    strength: 3
+  pigment: {r: 0.34510, g: 0.63529, b: 0.36078, a: 1}
+  actions: 8
+  animationSeconds: 0.060
+  processingSound: {fileID: 0}
+  soundVolume: 0.51
+  soundPitch: 0.955
+  price: 0
+  salesRequired: 0
+  discoveriesRequired: 0
+  upgradeRequired: 0

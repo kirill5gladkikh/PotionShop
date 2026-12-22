@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Snowbell
+  m_EditorClassIdentifier: 
+  id: Snowbell
+  englishName: "Snowbell"
+  russianName: "Снежный колокольчик"
+  englishDescription: "Ivory bells folded over a curving green stem."
+  russianDescription: "Колокольчики цвета слоновой кости на изогнутом зелёном стебле."
+  category: 3
+  rarity: 1
+  icon: {fileID: 21300000, guid: 517a7ee4cf385a1aa7d6c9934805894e, type: 3}
+  whole: {fileID: 21300000, guid: 517a7ee4cf385a1aa7d6c9934805894e, type: 3}
+  residue: {fileID: 21300000, guid: 31d7ed435f825d6a890c89a775ee0144, type: 3}
+  processed:
+  - {fileID: 21300000, guid: df84ce4f9e6a5253b0ed69ebb9e37b25, type: 3}
+  controlPoints:
+  - {x: -0.020216, y: 0.295359}
+  - {x: 0.115174, y: -0.071730}
+  - {x: -0.155605, y: -0.071730}
+  properties:
+  - effect: 7
+    strength: 5
+  - effect: 9
+    strength: 3
+  pigment: {r: 0.61176, g: 0.83922, b: 0.91373, a: 1}
+  actions: 4
+  animationSeconds: 0.084
+  processingSound: {fileID: 0}
+  soundVolume: 0.58
+  soundPitch: 1.090
+  price: 6
+  salesRequired: 2
+  discoveriesRequired: 0
+  upgradeRequired: 0

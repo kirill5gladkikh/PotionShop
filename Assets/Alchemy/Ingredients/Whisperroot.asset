@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Whisperroot
+  m_EditorClassIdentifier: 
+  id: Whisperroot
+  englishName: "Whisperroot"
+  russianName: "Шепчущий корень"
+  englishDescription: "A crooked lilac root with whisker-thin strands."
+  russianDescription: "Изогнутый сиреневый корень с тонкими, как усы, отростками."
+  category: 1
+  rarity: 2
+  icon: {fileID: 21300000, guid: 45dee87a526554ef8aa650d23caee1c5, type: 3}
+  whole: {fileID: 21300000, guid: 45dee87a526554ef8aa650d23caee1c5, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: 21300000, guid: 204bba467dba5cfaac7d3a2f6715b6dd, type: 3}
+  - {fileID: 21300000, guid: 8316d602cbda53ef91bd426f0a1f3b29, type: 3}
+  - {fileID: 21300000, guid: c00df93dd1895ee9beecbcbeaaf90627, type: 3}
+  - {fileID: 21300000, guid: cc5f0ecbb9ca554f89187b20cd309ab8, type: 3}
+  - {fileID: 21300000, guid: 19f3c435f89859b58737b74cced2d754, type: 3}
+  - {fileID: 21300000, guid: feb3831409c95c249e4f2d8a86da2f9b, type: 3}
+  - {fileID: 21300000, guid: 3e502da79848552eb4e7b3b934ad3c1d, type: 3}
+  - {fileID: 21300000, guid: a60121bb0b085d76a616a89730e66590, type: 3}
+  - {fileID: 21300000, guid: 1ff31fad6f0b54cd8339d057fe9ea47b, type: 3}
+  - {fileID: 21300000, guid: 3fa94f7a56a75c6dabaac7836296a45b, type: 3}
+  - {fileID: 21300000, guid: e41976d6e03e55db93f0573fb14f4c12, type: 3}
+  - {fileID: 21300000, guid: c5e9ce1d703050a088935f578f7b8f4d, type: 3}
+  - {fileID: 21300000, guid: 2b3c5b8089e554fc8f527ac38ab6866f, type: 3}
+  controlPoints:
+  - {x: 0.25, y: 0}
+  - {x: 0.49, y: 0}
+  - {x: 0.73, y: 0}
+  properties:
+  - effect: 13
+    strength: 5
+  - effect: 17
+    strength: 3
+  pigment: {r: 0.67451, g: 0.55686, b: 0.72941, a: 1}
+  actions: 3
+  animationSeconds: 0.084
+  processingSound: {fileID: 8300000, guid: 68228a4f78cfdb74f8f6eb245dce05bc, type: 3}
+  soundVolume: 0.44
+  soundPitch: 0.955
+  price: 14
+  salesRequired: 5
+  discoveriesRequired: 2
+  upgradeRequired: 0

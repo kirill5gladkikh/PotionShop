@@ -1,0 +1,117 @@
+fileFormatVersion: 2
+guid: 19653d6f5ca65a9ea3e7d0d8ca2d0631
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2795280739574628457
+    second: InteriorDoor
+  - first:
+      213: 4580363658358983166
+    second: BottleShelf
+  - first:
+      213: 3156470525393997824
+    second: WindowFrame
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  maxTextureSize: 4096
+  nPOTScale: 0
+  spriteMode: 2
+  spriteMeshType: 0
+  spritePixelsToUnits: 50
+  spritePivot: {x: 0.5, y: 0.5}
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    textureCompression: 0
+    textureFormat: -1
+    overridden: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: InteriorDoor
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 17
+        width: 328
+        height: 646
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b9db11cca2d5236a6cad505c9d64068
+      internalID: 2795280739574628457
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BottleShelf
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 287
+        width: 254
+        height: 106
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27b1f00f378e5650bf90b87abe9889fd
+      internalID: 4580363658358983166
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WindowFrame
+      rect:
+        serializedVersion: 2
+        x: 1686
+        y: 6
+        width: 828
+        height: 668
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26f4971bc7085b9dabce09381a198fff
+      internalID: 3156470525393997824
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    spriteID:
+    internalID: 0
+    secondaryTextures: []
+    nameFileIdTable:
+      InteriorDoor: 2795280739574628457
+      BottleShelf: 4580363658358983166
+      WindowFrame: 3156470525393997824

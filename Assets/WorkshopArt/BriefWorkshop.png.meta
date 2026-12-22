@@ -1,0 +1,195 @@
+fileFormatVersion: 2
+guid: 2060f806c5195ce082a255d412c0ef39
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4074751101148677279
+    second: CuttingBoard
+  - first:
+      213: 1886348205519902039
+    second: CauldronRim
+  - first:
+      213: 3100553800714249389
+    second: StirringSpoon
+  - first:
+      213: 4027771073230574226
+    second: ScrapBowl
+  - first:
+      213: 1193650148237430198
+    second: BluePetal
+  - first:
+      213: 385029484582806807
+    second: GoldenPollen
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  maxTextureSize: 4096
+  nPOTScale: 0
+  spriteMode: 2
+  spriteMeshType: 0
+  spritePixelsToUnits: 100
+  spritePivot: {x: 0.5, y: 0.5}
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    textureCompression: 0
+    textureFormat: -1
+    overridden: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CuttingBoard
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 494
+        width: 670
+        height: 381
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffd1d80e91755189b88c6c899c19449e
+      internalID: 4074751101148677279
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CauldronRim
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 465
+        width: 525
+        height: 439
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e798509efccd55449a2da7b2d8b59556
+      internalID: 1886348205519902039
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StirringSpoon
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 666
+        width: 104
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0ec7c171ff45bc0ab0761411a8f64ac
+      internalID: 3100553800714249389
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ScrapBowl
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 68
+        width: 320
+        height: 320
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70a353c7db8d57e3b7e5847378809291
+      internalID: 4027771073230574226
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BluePetal
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 175
+        width: 74
+        height: 106
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad01acd989f35a819090b27c4fc8cdb5
+      internalID: 1193650148237430198
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldenPollen
+      rect:
+        serializedVersion: 2
+        x: 1681
+        y: 190
+        width: 78
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 851df6901c505a538557e646b89c2516
+      internalID: 385029484582806807
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    spriteID:
+    internalID: 0
+    secondaryTextures: []
+    nameFileIdTable:
+      CuttingBoard: 4074751101148677279
+      CauldronRim: 1886348205519902039
+      StirringSpoon: 3100553800714249389
+      ScrapBowl: 4027771073230574226
+      BluePetal: 1193650148237430198
+      GoldenPollen: 385029484582806807

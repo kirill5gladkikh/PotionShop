@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc53019d6d045f7aadc2ad83dd28251, type: 3}
+  m_Name: Ironroot
+  m_EditorClassIdentifier: 
+  id: Ironroot
+  englishName: "Ironroot"
+  russianName: "Железокорень"
+  englishDescription: "A knobbly tuber with rings the color of old iron."
+  russianDescription: "Узловатый клубень с кольцами цвета старого железа."
+  category: 1
+  rarity: 1
+  icon: {fileID: 21300000, guid: c2b474bb9c3057458b7063ac723bef6d, type: 3}
+  whole: {fileID: 21300000, guid: c2b474bb9c3057458b7063ac723bef6d, type: 3}
+  residue: {fileID: 0}
+  processed:
+  - {fileID: 21300000, guid: d1db550086f15139933a08d0e9f0f419, type: 3}
+  - {fileID: 21300000, guid: fefb9ae325555553989a7baf190d4e82, type: 3}
+  - {fileID: 21300000, guid: 44c299857e7f599fba1659d3e616e7f0, type: 3}
+  - {fileID: 21300000, guid: 9aa84e1f87f150a89e380c5594a9ccd6, type: 3}
+  - {fileID: 21300000, guid: 939264453ad95bb2a3327ed3f544f4ba, type: 3}
+  - {fileID: 21300000, guid: 07343b9df78c527b80db7381ae33bde3, type: 3}
+  - {fileID: 21300000, guid: 7f0d2a3203605fff8d3227988b4f86f5, type: 3}
+  - {fileID: 21300000, guid: a337eae60aa95222a4499482d23e16db, type: 3}
+  - {fileID: 21300000, guid: d4765f5e9e345e339482467ce9096f66, type: 3}
+  - {fileID: 21300000, guid: 9d4cdda520175af38bfc3df2f3ace223, type: 3}
+  - {fileID: 21300000, guid: ba226516579e5a179f70c4437ef65db7, type: 3}
+  - {fileID: 21300000, guid: 4e1548d6dc21555db7f8b18f1faa2ce5, type: 3}
+  - {fileID: 21300000, guid: 7ba3f8b5dc8d54b0aa82205073796d08, type: 3}
+  controlPoints:
+  - {x: 0.3, y: 0}
+  - {x: 0.54, y: 0}
+  - {x: 0.73, y: 0}
+  properties:
+  - effect: 3
+    strength: 5
+  - effect: 1
+    strength: 2
+  pigment: {r: 0.59216, g: 0.41176, b: 0.33333, a: 1}
+  actions: 3
+  animationSeconds: 0.072
+  processingSound: {fileID: 8300000, guid: 68228a4f78cfdb74f8f6eb245dce05bc, type: 3}
+  soundVolume: 0.58
+  soundPitch: 0.910
+  price: 7
+  salesRequired: 2
+  discoveriesRequired: 0
+  upgradeRequired: 0
