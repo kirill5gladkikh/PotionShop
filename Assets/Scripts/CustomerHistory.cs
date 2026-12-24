@@ -245,7 +245,7 @@ internal static partial class CustomerHistory
             : terms.reputation + (unexpected ? catalog.sideEffectReputation : 0);
         if (IsReturning && (rating == Rating.Correct || rating == Rating.Partial)) reputation += catalog.repairReputation;
 
-        StoryText reaction = ReactionFor(rating, unexpected, side);
+        StoryText reaction = ReactionFor(customer, rating, unexpected, side);
         var result = AlchemyCatalog.Describe(effect);
         StoryText? manifestation = (discovered || rating == Rating.Opposite) && !string.IsNullOrEmpty(result.englishReaction)
             ? new StoryText(result.englishReaction, result.russianReaction) : null;
@@ -282,7 +282,7 @@ internal static partial class CustomerHistory
         return Rating.Incorrect;
     }
 
-    private static StoryText ReactionFor(Rating rating, bool unexpected, AlchemyEffect? side)
+    private static StoryText ReactionFor(Visit customer, Rating rating, bool unexpected, AlchemyEffect? side)
     {
         if (unexpected)
         {
@@ -292,6 +292,24 @@ internal static partial class CustomerHistory
         }
         return rating switch
         {
+            Rating.Correct when customer.OpeningCustomer && !IsReturning => new(
+                "Thank you! I'm looking forward to a quiet night for once.",
+                "Спасибо! Наконец-то я смогу спокойно поспать."),
+            Rating.Correct when customer.GreenhouseOrder => new(
+                "Thank you! My hands feel better already. Back to kneading dough!",
+                "Спасибо! Рукам уже легче. Пора снова месить тесто!"),
+            Rating.Correct when customer.FairOrder && WinterFairStory.Progress == WinterFairStory.Step.Fox => new(
+                "Thanks! I'll set two alarms this time.",
+                "Спасибо! На этот раз поставлю два будильника."),
+            Rating.Correct when customer.FairOrder && WinterFairStory.Progress == WinterFairStory.Step.Porter => new(
+                "Ah, my back! I can stand up straight again. Thank you!",
+                "Ох, спина! Наконец-то могу выпрямиться. Спасибо!"),
+            Rating.Correct when customer.FairOrder && WinterFairStory.Progress == WinterFairStory.Step.Baker => new(
+                "Thanks! Six trays of pies, here I come!",
+                "Спасибо! Ну, держитесь, шесть противней пирогов!"),
+            Rating.Correct when customer.FairOrder && WinterFairStory.Progress == WinterFairStory.Step.Musician => new(
+                "Thank you! Maybe tonight the drums will finally go quiet.",
+                "Спасибо! Может, сегодня ночью барабаны наконец стихнут."),
             Rating.Correct => new("That's exactly what I needed. Thank you!", "Как раз то, что мне было нужно. Спасибо!"),
             Rating.Partial => new("It's helping a little. That's a start.", "Немного полегчало. Уже что-то."),
             Rating.Opposite => new("I feel quite the reverse of what I asked for.", "Получилось ровно наоборот."),

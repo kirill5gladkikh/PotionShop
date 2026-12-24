@@ -88,7 +88,7 @@ internal sealed class NarrativeView
         dialoguePanel = Plate(root, "Story dialogue", new Vector2(790, 132));
         SetOpening(false);
         dialogue = dialoguePanel.gameObject.AddComponent<CanvasGroup>();
-        storyCloud = Cloud(dialoguePanel, "Inner voice", new Vector2(530, 178));
+        storyCloud = Cloud(dialoguePanel, "Inner voice", new Vector2(620, 204));
         storyCloud.enabled = false;
         speaker = Label(dialoguePanel, "", 720, 28, 0, 43, 23);
         speaker.color = Gold;
@@ -222,15 +222,21 @@ internal sealed class NarrativeView
             _ => ""
         };
         bool inner = line.Speaker == ChapterOne.Speaker.Thought && !openingScene;
+        if (!openingScene)
+        {
+            // The street stage stays centered when the screen is taller than 16:9.
+            dialoguePanel.anchorMin = dialoguePanel.anchorMax = new Vector2(.5f, StreetDirector.Current ? .5f : 0);
+            dialoguePanel.anchoredPosition = new Vector2(0, StreetDirector.Current ? -248 : 35);
+        }
         dialoguePanel.GetComponent<Image>().enabled = !inner && !openingScene;
         storyCloud.enabled = inner;
         dialogueLine.color = inner ? ThoughtInk : Cream;
-        dialogueLine.rectTransform.sizeDelta = inner ? new Vector2(416, 81) : new Vector2(720, 65);
-        dialogueLine.rectTransform.anchoredPosition = Vector2.up * (inner ? 17 : -1);
-        dialogueLine.fontSizeMax = inner ? 27 : 33;
-        dialogueLine.fontSizeMin = inner ? 16 : 33 * .68f;
+        dialogueLine.rectTransform.sizeDelta = inner ? new Vector2(478, 100) : new Vector2(720, 65);
+        dialogueLine.rectTransform.anchoredPosition = Vector2.up * (inner ? 20 : -1);
+        dialogueLine.fontSizeMax = inner ? 28 : 33;
+        dialogueLine.fontSizeMin = inner ? 22 : 33 * .68f;
         continueLabel.color = inner ? ThoughtInk : Gold;
-        continueLabel.rectTransform.anchoredPosition = Vector2.down * (inner ? 33 : 49);
+        continueLabel.rectTransform.anchoredPosition = Vector2.down * (inner ? 44 : 49);
         dialogueLine.fontStyle = line.Speaker == ChapterOne.Speaker.Thought ? FontStyles.Italic : FontStyles.Normal;
         dialogueLine.text = line.Text.Value;
         dialogueLine.maxVisibleCharacters = int.MaxValue;
@@ -268,13 +274,45 @@ internal sealed class NarrativeView
 
     internal void SetThought(string line, float alpha, bool brewing = false)
     {
-        // The upper street margin clears the noticeboard and both instruction bars.
         if (alpha > 0)
         {
             var panel = (RectTransform)thought.transform;
-            bool atWorkbench = StreetDirector.Current && StreetDirector.Current.Modal;
-            panel.localScale = Vector3.one * (atWorkbench ? .6f : brewing ? .72f : 1f);
-            Dock(panel, new Vector2(.5f, 1f), new Vector2(0, StreetDirector.Current ? -120 : -20));
+            var street = StreetDirector.Current;
+            bool preparing = street && street.pigeons.PreparingFlyer;
+            var size = brewing ? new Vector2(358, 146) :
+                preparing ? new Vector2(282, 200) : new Vector2(342, 144);
+            if (panel.sizeDelta != size)
+            {
+                panel.sizeDelta = size;
+                panel.GetComponent<Image>().pixelsPerUnitMultiplier = cloudArt.rect.height / size.y;
+                thoughtLine.rectTransform.sizeDelta = brewing ? new Vector2(282, 82) :
+                    preparing ? new Vector2(218, 110) : new Vector2(262, 72);
+                thoughtLine.rectTransform.anchoredPosition = Vector2.up * (preparing ? 15 : 10);
+                thoughtLine.fontSizeMax = brewing ? 26 : preparing ? 25 : 22;
+                thoughtLine.fontSizeMin = brewing ? 23 : preparing ? 21 : 22 * .68f;
+                thoughtLine.fontStyle = brewing ? FontStyles.Normal : FontStyles.Italic;
+                thoughtLine.color = brewing ? new Color32(46, 24, 20, 255) : ThoughtInk;
+            }
+
+            if (brewing)
+            {
+                // Match the station canvas so the cloud fits between the handbook and the order.
+                float scale = Mathf.Min(root.rect.width / 1600f, root.rect.height / 1000f);
+                panel.localScale = Vector3.one * scale;
+                Dock(panel, Vector2.up, new Vector2(178, -8) * scale);
+            }
+            else if (preparing)
+            {
+                // The street stage uses a 1200 × 675 reference, scaled to 1280 × 720 here.
+                panel.localScale = Vector3.one;
+                Dock(panel, Vector2.one * .5f, new Vector2(-490, 136));
+            }
+            else
+            {
+                panel.localScale = Vector3.one * (street && street.Modal ? .6f : 1f);
+                var position = street ? new Vector2(0, -120) : new Vector2(445, -135);
+                Dock(panel, new Vector2(.5f, 1f), position);
+            }
         }
         thoughtLine.text = line;
         thought.gameObject.SetActive(alpha > 0);

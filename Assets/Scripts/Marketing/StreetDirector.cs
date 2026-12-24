@@ -30,7 +30,8 @@ public sealed class StreetDirector : MonoBehaviour
     private void Awake() => Current=this;
     private void Start()
     {
-        hint=ui.Plaque(ui.stage,"Street guide",At(0,-302),At(820,42),22);
+        // Reserve the left edge for the expanded quest panel, even at the narrowest aspect.
+        hint=ui.Plaque(ui.stage,"Street guide",At(170,-302),At(820,42),22);
         hint.text=L("Move along the lane  ·  A / D, screen edges or right-drag","Прогулка по улице  ·  A / D, края экрана или правая кнопка мыши");
         notice=ui.Plaque(ui.stage,"Marketing result",At(0,267),At(860,54),26);
         notice.transform.parent.parent.gameObject.SetActive(false);
@@ -83,6 +84,12 @@ public sealed class StreetDirector : MonoBehaviour
             }
         }
     }
+    internal void ShowDeliveryResult(string message)
+    {
+        instruction.transform.parent.parent.gameObject.SetActive(false);
+        Notify(message);
+    }
+
     public void Notify(string message)
     {
         notice.text=message; notice.transform.parent.parent.gameObject.SetActive(true); hideNotice=Time.unscaledTime+5;

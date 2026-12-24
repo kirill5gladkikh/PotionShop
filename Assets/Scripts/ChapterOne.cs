@@ -59,6 +59,7 @@ internal static class ChapterOne
     };
     internal static readonly Line BoardGreeting = Hear("I saw your notice on the board!", "Я увидел ваше объявление на доске!");
     internal static readonly Line PigeonGreeting = Hear("Your pigeon brought me a flyer!", "Ваш голубь принёс мне объявление!");
+    internal static readonly Line AdvertisementWorked = Think("The flyer worked!", "Листовка сработала!");
     internal static readonly Line Gingerbread = Hear("And I have a gift for you. Here's a gingerbread cookie!",
         "А у меня для вас подарок. Вот, имбирное печенье!");
     internal static readonly Line CookieTip = Think("Drag a cookie from the plate to a customer, or save it to make peace with an angry visitor.",
@@ -67,7 +68,7 @@ internal static class ChapterOne
         "Вот и всё, печенье теперь можно не покупать!");
     internal static readonly Line[] FirstOrder = {
         Hear("Could you brew me a sleep potion?", "Можете приготовить мне зелье для сна?"),
-        Say("It worked?… Y-yes, of course!", "Оно сработало?.. Д-да, конечно!")
+        Say("Y-yes, of course!", "Д-да, конечно!")
     };
     internal static readonly Line[] EmptyAfterSale = {
         Think("I could wait for the next customer… or go outside and advertise again.",
@@ -85,7 +86,7 @@ internal static class ChapterOne
     };
     internal static readonly Line[] Sale = {
         Think("My first customer.", "Мой первый покупатель."),
-        Think("My first money.", "Первые деньги."),
+        Think("My first sale.", "Первая продажа."),
         Think("My first possible lawsuit.", "Мой первый возможный судебный иск.")
     };
     internal static readonly Line[] Mold = {

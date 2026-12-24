@@ -71,20 +71,22 @@ internal static class WinterFairStory
     {
         new(Customer, "I'll tell the fair organizer where I got this. She needs someone to brew a few potions for the fair.",
             "Расскажу распорядительнице ярмарки, где я взял зелье. Она как раз ищет, кто сварит несколько зелий для ярмарки."),
-        new(Thought, "My first recommendation. I think that makes the fox head of advertising now.",
-            "Первая рекомендация. Кажется, теперь у меня рекламой заведует лис."),
-        new(Thought, "A note from the organizer: one healing potion for the porter, one energy potion for the baker, and one sleep potion for the musician.",
-            "Записка от распорядительницы: лечебное для грузчика, зелье бодрости для пекаря и снотворное для музыкантки."),
+        new(Thought, "The fox is recommending me for the fair. I think that makes him head of advertising now.",
+            "Лис рекомендует меня для ярмарки. Кажется, теперь он заведует рекламой."),
+        new(Thought, "The next morning, a note arrives from the fair organizer.",
+            "На следующее утро приходит записка от распорядительницы ярмарки."),
+        new(Thought, "One healing potion for the porter.\nOne energy potion for the baker.\nOne sleep potion for the musician.",
+            "Лечебное зелье для грузчика.\nЗелье бодрости для пекаря.\nСнотворное для музыкантки."),
         new(Thought, "Three bottles. I'll tell her to send them in one at a time.",
             "Три флакона. Попрошу её присылать покупателей по одному.")
     };
 
     internal static readonly Line[] FairLines =
     {
-        new(Thought, "The porter is carrying benches again. The baker waves from behind a stack of pies.",
+        new(Thought, "The porter is carrying benches again. The baker waves from behind some pies.",
             "Грузчик снова таскает скамейки. Пекарь машет мне из-за горы пирогов."),
-        new(Thought, "The musician says she finally slept after rehearsal. She still brought the drum.",
-            "Музыкантка говорит, что наконец выспалась после репетиции. Барабан всё равно принесла."),
+        new(Thought, "The musician just told me she finally slept after last night's rehearsal. She still brought her drum.",
+            "Музыкантка только что сказала, что после вчерашней репетиции наконец выспалась. Барабан всё равно принесла."),
         new(Customer, "That's the shop I told you about. See? We have a potion maker of our own now.",
             "Вот та самая лавка, про которую я говорил. Видишь? Теперь у нас есть свой зельевар.")
     };

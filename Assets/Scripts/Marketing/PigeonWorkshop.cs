@@ -20,6 +20,7 @@ public sealed partial class PigeonWorkshop : MonoBehaviour
     private Material chanceMaterial, glowMaterial;
     private int temptingHouse = -1;
     internal bool ChoosingHouse => step == Step.Aim;
+    internal bool PreparingFlyer => step >= Step.Surprise && step <= Step.Tie;
     private bool launched;
     private readonly List<SpriteRenderer> route=new();
     private GameObject flightObjects;
@@ -33,7 +34,6 @@ public sealed partial class PigeonWorkshop : MonoBehaviour
     private const float LiftOffLeadIn = .16f;
     private Vector2 launch, arrival;
     private Vector3 dropStart;
-    private string result;
     private static readonly Vector2 sheetPos=new(-228,-12);
     private Vector2 RingCenter => carrier.rectTransform.anchoredPosition +
         Vector2.Scale(carrier.rectTransform.sizeDelta, At(.189f,.198f));
@@ -379,7 +379,8 @@ public sealed partial class PigeonWorkshop : MonoBehaviour
                 }
             }
             flying.transform.position+=new Vector3(flying.flipX?-1.7f:1.7f,2.9f)*dt;
-            if(clock>.85f) {street.Close();street.Notify(result);} return;
+            if(clock>.85f) street.Close();
+            return;
         }
         if (clock < LiftOffLeadIn)
         {
@@ -396,8 +397,8 @@ public sealed partial class PigeonWorkshop : MonoBehaviour
         mail.transform.SetParent(flightObjects.transform, true);
         mail.transform.localScale = Vector3.one * (.38f / mail.sprite.bounds.size.y);
         if(delivery==DeliveryOutcome.Delivered) ShopJuice.Sparkle(street.homes[target], arrival);
-        result=OutcomeText(delivery);
-        street.Instruct(result); street.Notify(result); step=Step.Depart;clock=0;
+        street.ShowDeliveryResult(OutcomeText(delivery));
+        step=Step.Depart;clock=0;
     }
     private static string OutcomeText(DeliveryOutcome outcome)=>outcome switch {
         DeliveryOutcome.Delivered=>L("Your advertisement has landed. Literally.","Ваша реклама приземлилась. В буквальном смысле."),

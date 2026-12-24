@@ -759,7 +759,9 @@ public sealed class NarrativeManager : MonoBehaviour
         BeginModal();
         shop.ActivateStoryCustomer();
         bool gift = MarketingSession.CurrentSource == MarketingSource.PigeonGift;
-        var lines = gift ? new[] { ChapterOne.PigeonGreeting, ChapterOne.Gingerbread } :
+        var lines = gift && step == Step.Talk
+            ? new[] { ChapterOne.PigeonGreeting, ChapterOne.AdvertisementWorked, ChapterOne.Gingerbread }
+            : gift ? new[] { ChapterOne.PigeonGreeting, ChapterOne.Gingerbread } :
             new[] { MarketingSession.CurrentSource == MarketingSource.NormalMarketing
                 ? ChapterOne.BoardGreeting : ChapterOne.PigeonGreeting };
         var visit = CustomerHistory.Active;
@@ -864,10 +866,11 @@ public sealed class NarrativeManager : MonoBehaviour
         {
             yield return Dialogue(new[]
             {
-                new ChapterOne.Line(ChapterOne.Speaker.Customer, "That's the last bottle. We'll see you outside when you're ready.",
-                    "Это последний флакон. Как соберётесь, выходите на улицу. Мы будем там.")
+                new ChapterOne.Line(ChapterOne.Speaker.Customer, "That's the last bottle. See you at the fair tomorrow!",
+                    "Это последний флакон. До завтра на ярмарке!")
             });
-            yield return Card(new StoryText("CHAPTER 5", "ГЛАВА 5"), WinterFairStory.FifthTitle, "");
+            yield return Card(new StoryText("CHAPTER 5", "ГЛАВА 5"), WinterFairStory.FifthTitle,
+                new StoryText("The next morning", "На следующее утро").Value);
         }
         if (discovery.HasValue) thoughts.Enqueue(discovery.Value);
         EndModal();
