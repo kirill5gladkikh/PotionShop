@@ -25,6 +25,7 @@ public sealed class MainMenu : MonoBehaviour
     private GameObject newGamePrompt;
     private Button cancelNewGame;
     [SerializeField] private Button continueButton;
+    private Button volumeDown;
     private Button languageButton;
     private Button russianButton;
     private Button englishButton;
@@ -61,22 +62,26 @@ public sealed class MainMenu : MonoBehaviour
         var border = ShopUi.Image(backdrop.transform, "Settings Frame", new Vector2(614f, 570f), Vector2.zero, Gold);
         var surface = ShopUi.Image(border.transform, "Settings Panel", new Vector2(606f, 562f), Vector2.zero, Panel);
         MakeLabel(surface.transform, "Settings", new Vector2(440f, 76f), new Vector2(0, 212f), 55);
-        languageButton = MakeButton(surface.transform, "Language", new Vector2(0, 122f),
-            new Vector2(392f, 62f), ToggleLanguageChoices);
-        languageLabel = languageButton.GetComponentInChildren<TMP_Text>();
-        languageChoices = ShopUi.Rect(surface.transform, "Language choices", Vector2.zero, Vector2.zero).gameObject;
-        russianButton = MakeButton(languageChoices.transform, "Russian", new Vector2(-101f, 42f),
-            new Vector2(190f, 60f), () => SelectLanguage(true));
-        englishButton = MakeButton(languageChoices.transform, "English", new Vector2(101f, 42f),
-            new Vector2(190f, 60f), () => SelectLanguage(false));
-        var volume = ShopUi.Image(surface.transform, "Volume", new Vector2(244, 62), new Vector2(0, -58), Panel);
+        if (Application.isEditor)
+        {
+            languageButton = MakeButton(surface.transform, "Language", new Vector2(0, 122f),
+                new Vector2(392f, 62f), ToggleLanguageChoices);
+            languageLabel = languageButton.GetComponentInChildren<TMP_Text>();
+            languageChoices = ShopUi.Rect(surface.transform, "Language choices", Vector2.zero, Vector2.zero).gameObject;
+            russianButton = MakeButton(languageChoices.transform, "Russian", new Vector2(-101f, 42f),
+                new Vector2(190f, 60f), () => SelectLanguage(true));
+            englishButton = MakeButton(languageChoices.transform, "English", new Vector2(101f, 42f),
+                new Vector2(190f, 60f), () => SelectLanguage(false));
+        }
+        float volumeY = Application.isEditor ? -58f : 16f;
+        var volume = ShopUi.Image(surface.transform, "Volume", new Vector2(244, 62), new Vector2(0, volumeY), Panel);
         volumeLabel = ShopUi.Text(volume.transform, "", new Vector2(240, 57), Vector2.zero, 30, Cream);
         volumeLabel.font = font;
         volumeLabel.enableAutoSizing = true;
         volumeLabel.fontSizeMax = 30;
         volumeLabel.fontSizeMin = 21;
-        MakeButton(surface.transform, "-", new Vector2(-161, -58), new Vector2(70, 62), () => AdjustVolume(-10));
-        MakeButton(surface.transform, "+", new Vector2(161, -58), new Vector2(70, 62), () => AdjustVolume(10));
+        volumeDown = MakeButton(surface.transform, "-", new Vector2(-161, volumeY), new Vector2(70, 62), () => AdjustVolume(-10));
+        MakeButton(surface.transform, "+", new Vector2(161, volumeY), new Vector2(70, 62), () => AdjustVolume(10));
         MakeButton(surface.transform, "Back", new Vector2(0, -184f), new Vector2(270f, 66f),
             () => ShowSettings(false));
         if (canContinue) BuildNewGamePrompt();
@@ -114,7 +119,7 @@ public sealed class MainMenu : MonoBehaviour
     {
         if (starting || Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
         if (newGamePrompt && newGamePrompt.activeSelf) ShowNewGamePrompt(false);
-        else if (languageChoices.activeSelf)
+        else if (languageChoices && languageChoices.activeSelf)
         {
             languageChoices.SetActive(false);
             EventSystem.current?.SetSelectedGameObject(languageButton.gameObject);
@@ -140,9 +145,9 @@ public sealed class MainMenu : MonoBehaviour
     private void ShowSettings(bool open)
     {
         settings.SetActive(open);
-        languageChoices.SetActive(false);
+        if (languageChoices) languageChoices.SetActive(false);
         SetMenuEnabled(!open);
-        var selected = open ? languageButton : (continueButton ? continueButton : playButton);
+        var selected = open ? (languageButton ? languageButton : volumeDown) : (continueButton ? continueButton : playButton);
         EventSystem.current?.SetSelectedGameObject(selected.gameObject);
     }
 
@@ -175,6 +180,7 @@ public sealed class MainMenu : MonoBehaviour
         foreach (var pair in labels)
             pair.Key.text = GameLanguage.Text(pair.Value);
         UpdateVolumeLabel();
+        if (!languageLabel) return;
         languageLabel.text = GameLanguage.Format("Language: {0}", GameLanguage.Text(GameLanguage.IsRussian ? "Russian" : "English"));
         russianButton.interactable = !GameLanguage.IsRussian;
         englishButton.interactable = GameLanguage.IsRussian;

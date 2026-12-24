@@ -3,11 +3,14 @@ using UnityEngine;
 
 internal static class ChapterSave
 {
-    private static string Key =>
 #if UNITY_EDITOR
-        UnityEditor.SessionState.GetBool("Potion.Story16.Active", false) ? "PotionShop.CampaignTest.16.u4" :
+    private static string Key => UnityEditor.SessionState.GetBool("Potion.Story16.Active", false)
+        ? "PotionShop.CampaignTest.16.u4"
+        : "PotionShop.ChapterTwo.v1";
+#else
+    // The player has its own campaign, independent of editor playtests and earlier builds.
+    private const string Key = "PotionShop.Release.Campaign.v1";
 #endif
-        "PotionShop.ChapterTwo.v1";
 
     [Serializable]
     internal sealed class Checkpoint

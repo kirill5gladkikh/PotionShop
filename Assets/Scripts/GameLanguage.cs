@@ -5,7 +5,9 @@ using UnityEngine.SceneManagement;
 
 public static class GameLanguage
 {
+#if UNITY_EDITOR
     private const string LanguageKey = "PotionShop.RussianSelected";
+#endif
     public static bool IsRussian { get; private set; }
 
     private static readonly Dictionary<string, string> Russian = new Dictionary<string, string>
@@ -117,16 +119,22 @@ public static class GameLanguage
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Initialize()
     {
+#if UNITY_EDITOR
         IsRussian = PlayerPrefs.GetInt(LanguageKey, 0) == 1;
+#else
+        IsRussian = false;
+#endif
         SceneManager.sceneLoaded -= TranslateScene;
         SceneManager.sceneLoaded += TranslateScene;
     }
 
     public static void Select(bool russian)
     {
+#if UNITY_EDITOR
         IsRussian = russian;
         PlayerPrefs.SetInt(LanguageKey, russian ? 1 : 0);
         PlayerPrefs.Save();
+#endif
     }
 
     public static string Text(string english) =>
